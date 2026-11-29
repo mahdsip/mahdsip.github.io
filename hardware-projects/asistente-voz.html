@@ -181,6 +181,51 @@
 								<p>OpenVoiceOS habla con modelos mediante la API de OpenAI. Para conectarlo a <a href="../software-projects/familia.html">familIA</a> puse un pequeño <strong>proxy local</strong> en la propia Raspberry Pi:
 								OVOS le habla como si fuera OpenAI y el proxy firma la petición hacia mi API. Las herramientas de la casa (luces, calendario, estado de los equipos) llegan por MCP desde otra Raspberry Pi, y siempre es la Pi del asistente la que inicia la conexión, así que no hay que abrir puertos en casa.</p>
 								<p>La Raspberry Pi del asistente es además uno de los equipos que vigila <a href="../software-projects/picasa.html">Picasa</a>: temperatura, tensión de la fuente y espacio en disco.</p>
+								<h3>Los servicios que corren en la Raspberry Pi</h3>
+								<p>OpenVoiceOS no es un único programa, sino varios servicios de systemd que se hablan por el bus de mensajes. Estos son los que tengo activos:</p>
+								<table class="data-table">
+									<tr><th>Servicio</th><th>Qué hace</th></tr>
+									<tr><td><code>ovos-messagebus</code></td><td>El bus de mensajes por el que se comunican todos los demás.</td></tr>
+									<tr><td><code>ovos-listener</code></td><td>Escucha el micrófono: palabra de activación y reconocimiento de voz.</td></tr>
+									<tr><td><code>ovos-core</code></td><td>Ejecuta las habilidades (<em>skills</em>) y decide quién atiende cada orden.</td></tr>
+									<tr><td><code>ovos-audio</code></td><td>Sintetiza la voz y reproduce el sonido por los altavoces.</td></tr>
+									<tr><td><code>ovos-phal</code></td><td>La capa de abstracción de hardware de la plataforma, con una parte con permisos de administrador separada.</td></tr>
+									<tr><td><code>familia-ovos-proxy</code></td><td>El proxy local hacia familIA y el cliente de las herramientas MCP.</td></tr>
+									<tr><td><code>hivemind-core</code></td><td>HiveMind, para acceder al asistente de forma remota desde otros dispositivos de la red local.</td></tr>
+									<tr><td><code>open-webui</code></td><td>Una interfaz web de chat para hablar con familIA escribiendo, desde la red local.</td></tr>
+								</table>
+								<!-- TODO: plugins de OVOS instalados (palabra de activación, STT, TTS, skills). Listarlos con: ~/.venvs/ovos/bin/pip list | grep -i ovos -->
+								<h3>Las herramientas de la casa (MCP)</h3>
+								<p>Un asistente que solo contesta con lo que sabe es limitado. Para que consulte y controle la casa en directo, familIA usa <strong>MCP</strong> (<em>Model Context Protocol</em>), el estándar abierto que define cómo un modelo descubre y usa herramientas.
+								Las herramientas viven en <a href="https://github.com/mahdsip/home-mcp">home-mcp</a>, un servidor MCP propio que corre en otra Raspberry Pi y tiene seis módulos. Cada módulo solo se activa si está configurado:</p>
+								<table class="data-table">
+									<tr><th>Módulo</th><th>Qué permite preguntar o hacer</th><th>Acceso</th></tr>
+									<tr><td><strong>Prometheus</strong></td><td>Estado de los equipos, historial de una métrica y alertas activas. Es la monitorización de <a href="../software-projects/picasa.html">Picasa</a>: "¿cómo están mis dispositivos?".</td><td>Solo lectura</td></tr>
+									<tr><td><strong>Home Assistant</strong></td><td>Listar dispositivos, ver su estado e historial, y encender o apagar luces y enchufes.</td><td>Solo luces y enchufes de una lista permitida</td></tr>
+									<tr><td><strong>Plex</strong></td><td>Buscar en la biblioteca, ver lo añadido recientemente, lo que se está viendo y el historial.</td><td>Solo lectura</td></tr>
+									<tr><td><strong>Fotos (PhotoPrism)</strong></td><td>Buscar fotos, ver álbumes y personas, y las fotos de "un día como hoy".</td><td>Solo lectura</td></tr>
+									<tr><td><strong>Nextcloud</strong></td><td>Calendarios, agenda, tareas y contactos: consultar, añadir tareas, crear citas y contactos.</td><td>Lectura y alta; sin borrar nada</td></tr>
+									<tr><td><strong>Ubicaciones</strong></td><td>Preguntas sobre mis desplazamientos, viajes, carreras y cargadores de coche eléctrico, a partir del historial de GPS guardado en Nextcloud.</td><td>Solo lectura</td></tr>
+								</table>
+								<p>Para que las herramientas no den miedo, tienen un modelo de seguridad pensado desde el principio:</p>
+								<ul class="default">
+									<li><strong>Nada escucha en la red.</strong> El servidor MCP no es un servicio de red: el proxy lo arranca por SSH con una clave restringida cuyo comando forzado es el propio servidor. Sin shell, sin túneles, sin puertos nuevos.</li>
+									<li><strong>Listas permitidas.</strong> En Home Assistant solo existen luces y enchufes, y un fichero de configuración decide cuáles se ven y qué puede hacerse con cada uno. Si el fichero falta, no se expone nada.</li>
+									<li><strong>Confirmación hablada.</strong> Las acciones delicadas (algunos enchufes, crear una cita o un contacto) quedan "aparcadas" y el asistente pregunta "¿confirmas?". Solo un "sí" las ejecuta. El código de confirmación se queda en la Raspberry Pi y nunca viaja a la nube. Releer la cita en voz alta también ayuda a detectar errores del reconocimiento de voz en horas y números de teléfono.</li>
+									<li><strong>Mínimo permiso.</strong> Plex y Fotos solo usan operaciones de lectura. En Nextcloud no se borra nada, las escrituras son condicionales para no pisar un cambio hecho desde el móvil, y los eventos nunca llevan invitados, así que no salen correos.</li>
+									<li><strong>Si falla, sigue funcionando.</strong> Si la Raspberry Pi de las herramientas está apagada, el asistente sigue respondiendo con los documentos y el conocimiento general.</li>
+								</ul>
+								<p>Algunas preguntas que puedo hacerle:</p>
+								<ul class="default">
+									<li>"¿Cómo están mis dispositivos?" → Prometheus.</li>
+									<li>"Apaga las luces del salón." → Home Assistant, tras comprobar que está en la lista permitida.</li>
+									<li>"¿Qué tengo mañana?" o "añade comprar leche a la lista." → Nextcloud.</li>
+									<li>"¿Cuándo fuimos a Asturias?" → Fotos.</li>
+									<li>"¿Tenemos Toy Story?" → Plex.</li>
+								</ul>
+								<h3>Y con familIA: preguntar a los documentos</h3>
+								<p>Además de las herramientas, el asistente está conectado a <a href="../software-projects/familia.html">familIA</a>. Cuando la pregunta es personal ("¿cuándo caduca el pasaporte de mi hija?"), el orquestador de familIA busca en los documentos, los chats y las conversaciones de la familia, y responde citando de dónde sale.
+								Si la pregunta es de cultura general, responde sin tocarlos. La conexión se hace con el proxy local y una firma SigV4 de AWS, de modo que no hay claves compartidas.</p>
 								<h3>El disco NVMe</h3>
 								<p>Una tarjeta microSD sirve para un prototipo, pero un asistente que descarga modelos de voz, escribe registros y se actualiza la estropea con facilidad. Con la Pi 5 se puede arrancar desde un disco NVMe conectado por PCIe: arranca antes, carga los modelos más rápido y no tiene el problema del desgaste de la tarjeta.</p>
 								<!-- TODO: cómo lo montaste: modelo de HAT, cambio del orden de arranque, si usas PCIe Gen 3, temperaturas, consumo -->
