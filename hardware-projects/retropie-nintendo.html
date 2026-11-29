@@ -1,0 +1,270 @@
+<!DOCTYPE HTML>
+<!--
+	Monochromed by TEMPLATED
+    templated.co @templatedco
+    Released for free under the Creative Commons Attribution 3.0 license (templated.co/license)
+-->
+<html>
+	<head>
+		<title>RetroPie en una carcasa de Nintendo con Raspberry Pi 2 - Blog de Miguel Angel Huerta</title>
+		<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+		<meta name="description" content="Una Raspberry Pi 2 con RetroPie dentro de una carcasa de Nintendo, con la colección de juegos en pidata: Amstrad CPC, Nintendo, Mega Drive y Master System, y los juegos que más me gustaban de pequeño." />
+		<meta name="keywords" content="RetroPie, Raspberry Pi 2, EmulationStation, Amstrad CPC, NES, SNES, Mega Drive, Master System, retro, emuladores" />
+		<link href='http://fonts.googleapis.com/css?family=Oxygen:400,300,700' rel='stylesheet' type='text/css'>
+		<!--[if lte IE 8]><script src="../js/html5shiv.js"></script><![endif]-->
+        <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+		<script src="../js/skel.min.js"></script>
+		<script src="../js/skel-panels.min.js"></script>
+		<script src="../js/init-subfolder.js"></script>
+		<noscript>
+			<link rel="stylesheet" href="../css/skel-noscript.css" />
+			<link rel="stylesheet" href="../css/style.css" />
+		</noscript>
+		<!--[if lte IE 8]><link rel="stylesheet" href="../css/ie/v8.css" /><![endif]-->
+		<!--[if lte IE 9]><link rel="stylesheet" href="../css/ie/v9.css" /><![endif]-->
+		<style>
+			.data-table {
+				width: 100%;
+				border-collapse: collapse;
+				margin-bottom: 2em;
+				font-size: 0.9em;
+			}
+			.data-table th {
+				background: #131313;
+				color: #fff;
+				padding: 0.6em 1em;
+				text-align: left;
+			}
+			.data-table td {
+				padding: 0.6em 1em;
+				border-bottom: 1px solid #e0e0e0;
+				vertical-align: top;
+			}
+			.data-table tr:nth-child(even) td {
+				background: #f7f7f7;
+			}
+			pre.diagram {
+				background: #f4f4f4;
+				border-left: 4px solid #131313;
+				padding: 1em 1.2em;
+				margin: 1.5em 0;
+				overflow-x: auto;
+				font-family: monospace;
+				font-size: 0.85em;
+				line-height: 1.5em;
+				white-space: pre;
+			}
+			code {
+				font-family: monospace;
+				background: #f4f4f4;
+				padding: 0 0.3em;
+			}
+			blockquote {
+				border-left: 4px solid #131313;
+				margin: 1.5em 0;
+				padding: 0.5em 1.5em;
+				color: #555;
+				font-style: italic;
+			}
+		</style>
+	</head>
+	<body>
+
+	<!-- Header -->
+		<div id="header">
+			<div class="container">
+
+				<!-- Logo -->
+					<div id="logo">
+						<h1><a href="../index.html">Blog de Miguel Angel Huerta</a></h1>
+						<span>Design by TEMPLATED</span>
+					</div>
+
+				<!-- Nav -->
+					<nav id="nav">
+						<ul>
+							<li><a href="../index.html">Homepage</a></li>
+							<li class="active"><a href="index.html">Proyectos con Dispositivos</a></li>
+							<li><a href="../software-projects/index.html">Proyectos de Software</a></li>
+							<li><a href="../ai-data/index.html">IA & Data</a></li>
+							<li><a href="../vida/index.html">Vida</a></li>
+						</ul>
+					</nav>
+
+			</div>
+		</div>
+	<!-- Header -->
+
+	<!-- Main -->
+		<div id="main">
+			<div class="container">
+				<div class="row">
+					<!-- Sidebar -->
+						<div id="sidebar" class="4u">
+							<section>
+								<header>
+									<h2>Enlaces</h2>
+									<span class="byline">Enlaces del proyecto</span>
+								</header>
+								<ul class="default">
+									<li><a href="index.html">Volver a Proyectos con Dispositivos</a></li>
+									<li><a href="https://retropie.org.uk/">RetroPie</a></li>
+									<li><a href="https://emulationstation.org/">EmulationStation</a></li>
+									<li><a href="gameboy.html">Game Boy con Raspberry Pi</a></li>
+									<li><a href="../software-projects/picasa.html">Picasa (monitorización)</a></li>
+								</ul>
+							</section>
+						</div>
+					<!-- Sidebar -->
+					<!-- Content -->
+						<div id="content" class="8u skel-cell-important">
+							<section>
+								<header>
+									<h2>RetroPie en una carcasa de Nintendo</h2>
+									<span class="byline">Una Raspberry Pi 2 que emula las máquinas de mi infancia dentro de una carcasa de Nintendo, con la colección de juegos guardada en pidata</span>
+								</header>
+								<figure style="margin: 0 0 1.5em 0;">
+									<img src="../images/retropie-nintendo.svg" alt="Esquema de una consola con mandos conectada a una Raspberry Pi 2" style="width:100%; height:auto;" />
+									<figcaption style="font-size:0.85em; color:#888; margin-top:0.4em; font-style:italic;">Una Raspberry Pi 2 dentro de la carcasa de una Nintendo, con la colección en el disco de pidata.</figcaption>
+								</figure>
+								<!-- TODO: foto de la consola terminada -->
+								<p>De pequeño jugué a las máquinas de 8 y 16 bits de aquellos años. Hoy una Raspberry Pi 2, una carcasa de Nintendo y un sistema llamado <strong>RetroPie</strong> me permiten
+								volver a jugar a todo aquello en un solo aparato. Esta entrada cuenta cómo está montado y, sobre todo, <strong>los juegos que más me gustaban</strong>. Irá creciendo según me acuerde de más.</p>
+								<h3>Cómo está montado</h3>
+								<table class="data-table">
+									<tr><th>Pieza</th><th>Qué hace</th></tr>
+									<tr><td><strong>Raspberry Pi 2</strong></td><td>Es la placa de la consola. Para los sistemas de 8 y 16 bits tiene potencia de sobra.</td></tr>
+									<tr><td><strong>Carcasa de Nintendo</strong></td><td>Aloja la placa y le da el aspecto de una consola de verdad.</td></tr>
+									<tr><td><strong>RetroPie</strong></td><td>Un sistema que reúne los emuladores y los presenta en un menú, <strong>EmulationStation</strong>, que se maneja con el mando.</td></tr>
+									<tr><td><strong>pidata</strong></td><td>Otra Raspberry Pi de casa con los discos grandes. Ahí está la colección de juegos, unos 20 GB.</td></tr>
+								</table>
+								<!-- TODO: modelo exacto de carcasa (NES, SNES, Famicom...), mandos (originales adaptados, USB...), cómo sale la imagen, botón de encendido y reset, tarjeta microSD -->
+								<h3>Concepto clave: qué es un emulador</h3>
+								<p>Un emulador es un programa que imita por dentro el hardware de una máquina antigua: su procesador, su memoria y sus chips de gráficos y sonido. El juego (la <em>ROM</em>, una copia del contenido del cartucho, o una imagen de disco o cinta)
+								cree que sigue en la máquina original. RetroPie no es un emulador: <strong>es el conjunto que organiza muchos</strong>, uno o varios por sistema, con un menú, mandos configurados y listas de juegos.</p>
+								<p>Para que cada juego encuentre su emulador, RetroPie guarda las ROMs en una carpeta por sistema con nombres fijos. La colección de pidata sigue esos mismos nombres:</p>
+								<table class="data-table">
+									<tr><th>Carpeta</th><th>Sistema</th><th>Ficheros</th></tr>
+									<tr><td><code>amstradcpc</code></td><td>Amstrad CPC (1984)</td><td>unos 11.000</td></tr>
+									<tr><td><code>megadrive</code></td><td>Sega Mega Drive (1988)</td><td>unos 975</td></tr>
+									<tr><td><code>snes</code></td><td>Super Nintendo (1990)</td><td>unos 640</td></tr>
+									<tr><td><code>nes</code></td><td>Nintendo (NES, 1983)</td><td>unos 370</td></tr>
+									<tr><td><code>mastersystem</code></td><td>Sega Master System (1985)</td><td>unos 240</td></tr>
+									<tr><td><code>sega32x</code></td><td>Sega 32X</td><td>45</td></tr>
+								</table>
+								<p>Las cifras de Amstrad engañan: en el CPC cada juego puede aparecer varias veces (versión original, copias con corrección o protección eliminada, recopilatorios con varios juegos en un mismo disco), de modo que los ficheros no son juegos distintos.
+								En los nombres, las etiquetas entre corchetes como <code>[a1]</code>, <code>[t1]</code> o <code>[h1]</code> indican si es una versión alternativa, con truco o modificada.</p>
+								<!-- TODO: cómo accede la Raspberry Pi 2 a las ROMs de pidata (Samba/CIFS montado, copia local...) y cómo se mantiene sincronizado -->
+								<h3>Mis juegos favoritos</h3>
+								<p>De cada sistema, una selección de juegos de la colección que me gustaban de pequeño.</p>
+								<h4>Amstrad CPC</h4>
+								<p>Un ordenador de 8 bits de 1984. Se jugaba cargando cintas o discos, y buena parte de lo mejor venía de España: la edad de oro del software español de 8 bits coincidió con el CPC.</p>
+								<ul class="default">
+									<li><strong>Abu Simbel Profanation</strong> (Dinamic): un juego de plataformas con un nivel de dificultad terrible.</li>
+									<li><strong>La Abadía del Crimen</strong> (Opera Soft): una aventura en 3D isométrico inspirada en <em>El nombre de la rosa</em>.</li>
+									<li><strong>Army Moves</strong> y <strong>Camelot Warriors</strong> (Dinamic): acción con la estética de la época.</li>
+									<li><strong>Batman</strong> (Ocean): la aventura isométrica de 1986.</li>
+									<li><strong>Barbarian</strong>, <strong>Bubble Bobble</strong>, <strong>Chase H.Q.</strong>, <strong>Bionic Commando</strong>, <strong>Rainbow Islands</strong>, <strong>Dizzy</strong>...</li>
+								</ul>
+								<!-- TODO: añade tus recuerdos de cada juego, cuáles jugabas con quién, cuáles nunca conseguiste pasar -->
+								<h4>Nintendo (NES y Super Nintendo)</h4>
+								<p>La colección de NES son versiones europeas (PAL), por eso hay nombres distintos a los de EE. UU.: <em>Contra</em> aquí es <strong>Probotector</strong>.</p>
+								<ul class="default">
+									<li><strong>The Legend of Zelda</strong>, <strong>Metroid</strong>, <strong>Castlevania</strong> y <strong>Kirby's Adventure</strong>.</li>
+									<li><strong>Mega Man 2</strong> y <strong>3</strong>, <strong>DuckTales</strong>, <strong>Chip 'n Dale: Rescue Rangers</strong>, <strong>Little Nemo</strong>, <strong>Mike Tyson's Punch-Out!!</strong>.</li>
+									<li>En Super Nintendo: <strong>The Legend of Zelda: A Link to the Past</strong>, <strong>Secret of Mana</strong>, <strong>Donkey Kong Country</strong>, <strong>F-Zero</strong>, <strong>Illusion of Time</strong>, <strong>Mega Man X</strong> y <strong>ActRaiser</strong>.</li>
+								</ul>
+								<!-- TODO: tus recuerdos de Nintendo -->
+								<h4>Sega Mega Drive</h4>
+								<ul class="default">
+									<li><strong>Gunstar Heroes</strong>: acción frenética, de lo mejor de la consola.</li>
+									<li><strong>Golden Axe</strong> (I, II y III) y <strong>Streets of Rage</strong> (aquí aparece como <em>Bare Knuckle</em>): para jugar a dobles.</li>
+									<li><strong>Ecco the Dolphin</strong>, <strong>Landstalker</strong>, <strong>Comix Zone</strong> y <strong>Phantasy Star II, III y IV</strong>.</li>
+									<li>Los juegos de Disney: <strong>Castle of Illusion</strong>, <strong>QuackShot</strong>, <strong>Aladdin</strong> y <strong>El rey león</strong>.</li>
+									<li><strong>Micro Machines</strong>, <strong>Earthworm Jim</strong> y <strong>Dynamite Headdy</strong>.</li>
+								</ul>
+								<!-- TODO: tus recuerdos de Mega Drive -->
+								<h4>Sega Master System</h4>
+								<p>La consola de 8 bits de Sega, con algunos de los juegos más originales de su generación.</p>
+								<ul class="default">
+									<li><strong>Alex Kidd in Miracle World</strong>: el juego que traían integrado muchas consolas.</li>
+									<li><strong>Wonder Boy III: The Dragon's Trap</strong> y <strong>Wonder Boy in Monster Land</strong>.</li>
+									<li><strong>Phantasy Star</strong>, <strong>Psycho Fox</strong>, <strong>Shinobi</strong>, <strong>Golden Axe Warrior</strong> y <strong>R-Type</strong>.</li>
+									<li><strong>Sonic the Hedgehog</strong> y <strong>Sonic Chaos</strong>, <strong>Castle of Illusion</strong> y <strong>Land of Illusion</strong>.</li>
+									<li><strong>Space Harrier</strong>, <strong>OutRun</strong> y <strong>After Burner</strong>.</li>
+								</ul>
+								<!-- TODO: tus recuerdos de Master System -->
+								<h3>Resultado y próximos pasos</h3>
+								<!-- TODO: cómo ha quedado, rendimiento en la Pi 2, qué falla o falta -->
+								<p>Lo mejor de este proyecto no es la técnica sino volver a jugar a los juegos de entonces, con la comodidad de guardar la partida en cualquier momento.</p>
+							</section>
+						</div>
+					<!-- /Content -->
+				</div>
+			</div>
+		</div>
+	<!-- Main -->
+
+	<!-- Footer -->
+		<div id="footer">
+			<div class="container">
+				<div class="row">
+					<div class="3u">
+						<section>
+							<ul class="style1">
+								<li><img src="../images/pics05.jpg" width="78" height="78" alt="">
+									<p>Proyecto KDE </p>
+									<a href="https://www.kde.org/">kde.org</a>
+									<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+								</li>
+							</ul>
+						</section>
+					</div>
+					<div class="3u">
+						<section>
+							<ul class="style1">
+								<li class="first"><img src="../images/debian.jpg" width="78" height="78" alt="">
+									<p>Debian</p>
+									<a href="https://www.debian.org/index.es.html">debian</a>
+									<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+								</li>
+							</ul>
+						</section>
+					</div>
+					<div class="6u">
+						<section>
+							<header>
+								<h2>Informacion de contacto</h2>
+							</header>
+							<p>mahdsip@gmail.com</p>
+							<ul class="default">
+								<li><a href="https://github.com/mahdsip">Perfil de github</a></li>
+								<li><a href="https://www.swe.siemens.com/spain/web/es/healthcare/med_innova/Pages/amivital.aspx">Proyecto AmiVital</a></li>
+								<li><a href="http://www.oasis-project.eu/">Proyecto OASIS</a></li>
+								<li><a href="http://www.fiware.org/">Proyecto Fiware</a></li>
+							</ul>
+						</section>
+					</div>
+				</div>
+			</div>
+		</div>
+	<!-- Footer -->
+
+	<!-- Copyright -->
+		<div id="copyright">
+			<div class="container">
+				Design: <a href="http://templated.co">TEMPLATED</a> Images: <a href="http://unsplash.com">Unsplash</a> (<a href="http://unsplash.com/cc0">CC0</a>)
+			</div>
+		</div>
+		<!-- Global site tag (gtag.js) - Google Analytics -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=UA-134684500-1"></script>
+		<script>
+		  window.dataLayer = window.dataLayer || [];
+		  function gtag(){dataLayer.push(arguments);}
+		  gtag('js', new Date());
+
+		  gtag('config', 'UA-134684500-1');
+		</script>
+
+	</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE HTML>
+<!--
+	Monochromed by TEMPLATED
+    templated.co @templatedco
+    Released for free under the Creative Commons Attribution 3.0 license (templated.co/license)
+-->
+<html>
+	<head>
+		<title>Asistente de voz con OpenVoiceOS y Raspberry Pi 5 - Blog de Miguel Angel Huerta</title>
+		<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+		<meta name="description" content="Cómo monté un asistente de voz en español con OpenVoiceOS en una Raspberry Pi 5 con disco NVMe, micrófono, altavoz y cámara PiCam: hardware, cadena de voz, idioma y conexión con la casa." />
+		<meta name="keywords" content="OpenVoiceOS, Raspberry Pi 5, NVMe, PiCam, asistente de voz, Vosk, Piper, homelab" />
+		<link href='http://fonts.googleapis.com/css?family=Oxygen:400,300,700' rel='stylesheet' type='text/css'>
+		<!--[if lte IE 8]><script src="../js/html5shiv.js"></script><![endif]-->
+        <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+		<script src="../js/skel.min.js"></script>
+		<script src="../js/skel-panels.min.js"></script>
+		<script src="../js/init-subfolder.js"></script>
+		<noscript>
+			<link rel="stylesheet" href="../css/skel-noscript.css" />
+			<link rel="stylesheet" href="../css/style.css" />
+		</noscript>
+		<!--[if lte IE 8]><link rel="stylesheet" href="../css/ie/v8.css" /><![endif]-->
+		<!--[if lte IE 9]><link rel="stylesheet" href="../css/ie/v9.css" /><![endif]-->
+		<style>
+			.data-table {
+				width: 100%;
+				border-collapse: collapse;
+				margin-bottom: 2em;
+				font-size: 0.9em;
+			}
+			.data-table th {
+				background: #131313;
+				color: #fff;
+				padding: 0.6em 1em;
+				text-align: left;
+			}
+			.data-table td {
+				padding: 0.6em 1em;
+				border-bottom: 1px solid #e0e0e0;
+				vertical-align: top;
+			}
+			.data-table tr:nth-child(even) td {
+				background: #f7f7f7;
+			}
+			pre.diagram {
+				background: #f4f4f4;
+				border-left: 4px solid #131313;
+				padding: 1em 1.2em;
+				margin: 1.5em 0;
+				overflow-x: auto;
+				font-family: monospace;
+				font-size: 0.85em;
+				line-height: 1.5em;
+				white-space: pre;
+			}
+			code {
+				font-family: monospace;
+				background: #f4f4f4;
+				padding: 0 0.3em;
+			}
+			blockquote {
+				border-left: 4px solid #131313;
+				margin: 1.5em 0;
+				padding: 0.5em 1.5em;
+				color: #555;
+				font-style: italic;
+			}
+		</style>
+	</head>
+	<body>
+
+	<!-- Header -->
+		<div id="header">
+			<div class="container">
+
+				<!-- Logo -->
+					<div id="logo">
+						<h1><a href="../index.html">Blog de Miguel Angel Huerta</a></h1>
+						<span>Design by TEMPLATED</span>
+					</div>
+
+				<!-- Nav -->
+					<nav id="nav">
+						<ul>
+							<li><a href="../index.html">Homepage</a></li>
+							<li class="active"><a href="index.html">Proyectos con Dispositivos</a></li>
+							<li><a href="../software-projects/index.html">Proyectos de Software</a></li>
+							<li><a href="../ai-data/index.html">IA & Data</a></li>
+							<li><a href="../vida/index.html">Vida</a></li>
+						</ul>
+					</nav>
+
+			</div>
+		</div>
+	<!-- Header -->
+
+	<!-- Main -->
+		<div id="main">
+			<div class="container">
+				<div class="row">
+					<!-- Sidebar -->
+						<div id="sidebar" class="4u">
+							<section>
+								<header>
+									<h2>Enlaces</h2>
+									<span class="byline">Enlaces del proyecto</span>
+								</header>
+								<ul class="default">
+									<li><a href="index.html">Volver a Proyectos con Dispositivos</a></li>
+									<li><a href="https://www.openvoiceos.org/">OpenVoiceOS</a></li>
+									<li><a href="https://www.raspberrypi.com/products/raspberry-pi-5/">Raspberry Pi 5</a></li>
+									<li><a href="https://github.com/rhasspy/piper">Piper (síntesis de voz)</a></li>
+									<li><a href="https://alphacephei.com/vosk/">Vosk (reconocimiento de voz)</a></li>
+									<li><a href="../software-projects/familia.html">familIA</a></li>
+									<li><a href="../software-projects/picasa.html">Picasa (monitorización)</a></li>
+								</ul>
+							</section>
+						</div>
+					<!-- Sidebar -->
+					<!-- Content -->
+						<div id="content" class="8u skel-cell-important">
+							<section>
+								<header>
+									<h2>Asistente de voz con OpenVoiceOS</h2>
+									<span class="byline">Una Raspberry Pi 5 con disco NVMe, micrófono, altavoz y cámara que escucha en español y habla con el resto de la casa</span>
+								</header>
+								<figure style="margin: 0 0 1.5em 0;">
+									<img src="../images/asistente-voz.svg" alt="Esquema de una Raspberry Pi 5 con micrófono, altavoz, cámara y disco NVMe" style="width:100%; height:auto;" />
+									<figcaption style="font-size:0.85em; color:#888; margin-top:0.4em; font-style:italic;">El montaje: una Raspberry Pi 5 que arranca de un disco NVMe, con micrófono, altavoz y cámara.</figcaption>
+								</figure>
+								<!-- TODO: foto del montaje terminado (sustituir el SVG de arriba o añadir otra figura debajo) -->
+								<p>En la entrada sobre <a href="../software-projects/familia.html">familIA</a> conté el software de un asistente familiar que responde con nuestros documentos.
+								Esta es la otra mitad: <strong>el aparato</strong>. Una Raspberry Pi 5 con un altavoz y un micrófono que escucha, entiende lo que se le pide en español y contesta en voz alta.
+								Aquí cuento el hardware, el sistema que lo hace hablar y los problemas que me encontré al montarlo.</p>
+								<h3>Para qué lo hice</h3>
+								<p>Los altavoces inteligentes comerciales mandan lo que oyen a la nube de su fabricante y no se pueden modificar. Yo quería un asistente que:</p>
+								<ul class="default">
+									<li>funcione en <strong>español</strong> y se pueda conectar a mis propios servicios (Home Assistant, mis documentos, la monitorización de la casa);</li>
+									<li>sea <strong>software libre</strong>, para poder mirar qué hace y cambiarlo;</li>
+									<li>mantenga <strong>en casa</strong> todo lo que pueda: el reconocimiento de voz y la síntesis, dentro de la propia Raspberry Pi.</li>
+								</ul>
+								<h3>El hardware</h3>
+								<table class="data-table">
+									<tr><th>Pieza</th><th>Para qué sirve</th></tr>
+									<tr><td><strong>Raspberry Pi 5</strong></td><td>El cerebro. Es bastante más potente que la Pi 4 y tiene un conector PCIe, que es lo que permite usar un disco NVMe.</td></tr>
+									<tr><td><strong>SSD NVMe fanxiang de 128 GB</strong></td><td>Un M.2 2280 PCIe Gen 3 x4, con lecturas de hasta 1.100 MB/s. Sustituye a la tarjeta microSD: es mucho más rápido y aguanta mejor las escrituras continuas de un sistema que registra y descarga modelos de voz. 128 GB sobran para el sistema y los modelos.</td></tr>
+									<tr><td><strong>Micrófono USB VEEtOP</strong></td><td>Un micrófono de escritorio con botón de silencio. Es lo que oye la palabra de activación y la orden. Al ser USB, la Raspberry Pi lo reconoce como una tarjeta de sonido más, sin controladores. El botón de silencio sirve de interruptor físico de privacidad.</td></tr>
+									<tr><td><strong>Altavoces ZETIY</strong></td><td>Unos altavoces de ordenador pequeños y portátiles, <em>plug and play</em>, por donde habla el asistente.</td></tr>
+									<tr><td><strong>Cámara HiLetgo de 5 MP (sensor OV5647)</strong></td><td>El mismo sensor de la cámara Raspberry Pi v1, con foco ajustable y vídeo hasta 1080p, conectada al conector de cámara de la placa.</td></tr>
+								</table>
+								<!-- TODO: cómo se conectan los altavoces (USB, jack...); HAT/adaptador PCIe para el SSD; cable adaptador de la cámara (la Pi 5 usa un conector de 22 pines y esta cámara trae cinta de 15); carcasa y refrigeración -->
+								<h3>Concepto clave: qué pasa cuando dices una frase</h3>
+								<p>Un asistente de voz es una cadena de pasos, y cada uno puede fallar por separado:</p>
+								<ol class="default">
+									<li><strong>Palabra de activación</strong> (<em>wake word</em>): un modelo pequeño escucha todo el rato, solo en la Raspberry Pi, y se despierta cuando oye la frase clave.</li>
+									<li><strong>Reconocimiento de voz</strong> (STT, <em>speech to text</em>): convierte el audio de la orden en texto.</li>
+									<li><strong>Comprensión</strong>: un motor de intenciones decide qué quieres ("¿qué hora es?", "apaga la luz") y qué habilidad la atiende. Si ninguna, se puede pasar la pregunta a un modelo de lenguaje.</li>
+									<li><strong>Síntesis de voz</strong> (TTS, <em>text to speech</em>): convierte la respuesta en audio.</li>
+								</ol>
+								<p>Cada paso se puede hacer en local o en un servidor externo. Elegir dónde corre cada uno es la decisión de diseño más importante del proyecto.</p>
+								<h3>El software: OpenVoiceOS</h3>
+								<p><strong>OpenVoiceOS</strong> (OVOS) es un sistema de asistente de voz libre que nace del proyecto Mycroft. Se organiza en servicios pequeños que hablan entre sí por un <em>bus de mensajes</em>:
+								uno escucha, otro reproduce audio, otro ejecuta habilidades. Eso permite cambiar una pieza (por ejemplo, el motor de voz) sin tocar el resto.</p>
+								<table class="data-table">
+									<tr><th>Alternativa</th><th>Comentario</th></tr>
+									<tr><td>Altavoz comercial (Alexa, Google)</td><td>Cómodo, pero cerrado: el audio sale de casa y no hay forma de conectarlo a mis propios datos.</td></tr>
+									<tr><td>Rhasspy / Home Assistant Assist</td><td>Buenas opciones, muy integradas con la domótica. Pensadas sobre todo para órdenes concretas.</td></tr>
+									<tr><td><strong>OpenVoiceOS</strong> (elegido)</td><td>Un asistente completo con habilidades, plugins para cada paso y un diseño pensado para correr en una Raspberry Pi. Se puede conectar a modelos de lenguaje.</td></tr>
+								</table>
+								<h3>Ponerlo en español</h3>
+								<p>El idioma es la parte que más trabajo da. Hay que configurar tres sitios a la vez: el idioma general del sistema, el reconocimiento de voz y la voz sintética. En mis scripts de diagnóstico y de arreglo fijé:</p>
+								<ul class="default">
+									<li><strong>Idioma</strong>: <code>es-es</code>.</li>
+									<li><strong>Reconocimiento de voz</strong>: un servidor de STT, o <strong>Vosk</strong> como alternativa sin conexión, que es ligero y funciona bien en una Raspberry Pi.</li>
+									<li><strong>Voz</strong>: <strong>Piper</strong> con la voz <code>es_ES-davefx-medium</code>, una voz en castellano de calidad aceptable que se genera en local.</li>
+								</ul>
+								<p>Para no perder la configuración cuando algo salía mal, el script de arreglo hace antes una <strong>copia de seguridad</strong> del fichero <code>mycroft.conf</code> y solo después escribe la nueva.</p>
+								<blockquote>Lección aprendida: cuando un asistente "no entiende" o contesta en inglés, hay que mirar cada paso de la cadena por separado. Un script de diagnóstico que enseñe los servicios activos, los ficheros de configuración y el idioma de cada plugin ahorra mucho tiempo frente a probar cosas al azar.</blockquote>
+								<h3>Conectarlo a la casa</h3>
+								<p>OpenVoiceOS habla con modelos mediante la API de OpenAI. Para conectarlo a <a href="../software-projects/familia.html">familIA</a> puse un pequeño <strong>proxy local</strong> en la propia Raspberry Pi:
+								OVOS le habla como si fuera OpenAI y el proxy firma la petición hacia mi API. Las herramientas de la casa (luces, calendario, estado de los equipos) llegan por MCP desde otra Raspberry Pi, y siempre es la Pi del asistente la que inicia la conexión, así que no hay que abrir puertos en casa.</p>
+								<p>La Raspberry Pi del asistente es además uno de los equipos que vigila <a href="../software-projects/picasa.html">Picasa</a>: temperatura, tensión de la fuente y espacio en disco.</p>
+								<h3>El disco NVMe</h3>
+								<p>Una tarjeta microSD sirve para un prototipo, pero un asistente que descarga modelos de voz, escribe registros y se actualiza la estropea con facilidad. Con la Pi 5 se puede arrancar desde un disco NVMe conectado por PCIe: arranca antes, carga los modelos más rápido y no tiene el problema del desgaste de la tarjeta.</p>
+								<!-- TODO: cómo lo montaste: modelo de HAT, cambio del orden de arranque, si usas PCIe Gen 3, temperaturas, consumo -->
+								<h3>La cámara</h3>
+								<p>La Raspberry Pi 5 tiene dos conectores de cámara, más pequeños (22 pines) que los de las placas anteriores (15 pines), así que una cámara con cinta de 15 pines necesita un cable adaptador. El sensor OV5647 es de los que reconoce el sistema de cámara de Raspberry Pi (libcamera). En un asistente de voz la cámara abre posibilidades que el audio no da.</p>
+								<!-- TODO: para qué usas la cámara (detección de presencia, foto bajo demanda, vigilancia...), cómo la integras con OVOS y qué librería usas (libcamera, picamera2...) -->
+								<h3>Problemas que me encontré</h3>
+								<!-- TODO: lista con tus problemas reales (eco del altavoz en el micrófono, falsos positivos de la palabra de activación, latencia, volumen...) -->
+								<ul class="default">
+									<li><strong>El idioma.</strong> El sistema arranca pensando en inglés. Hay que cambiarlo en el idioma, en el STT y en la voz, y comprobar los tres.</li>
+								</ul>
+								<h3>Resultado y próximos pasos</h3>
+								<!-- TODO: cómo funciona en el día a día, latencia, qué haces con él a diario -->
+								<p>Lo que más me llevo de este proyecto es que el hardware es la parte fácil: una Raspberry Pi, un disco, un micrófono y un altavoz. El trabajo está en que cada paso de la cadena funcione bien en español y en decidir qué se queda en casa.</p>
+							</section>
+						</div>
+					<!-- /Content -->
+				</div>
+			</div>
+		</div>
+	<!-- Main -->
+
+	<!-- Footer -->
+		<div id="footer">
+			<div class="container">
+				<div class="row">
+					<div class="3u">
+						<section>
+							<ul class="style1">
+								<li><img src="../images/pics05.jpg" width="78" height="78" alt="">
+									<p>Proyecto KDE </p>
+									<a href="https://www.kde.org/">kde.org</a>
+									<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+								</li>
+							</ul>
+						</section>
+					</div>
+					<div class="3u">
+						<section>
+							<ul class="style1">
+								<li class="first"><img src="../images/debian.jpg" width="78" height="78" alt="">
+									<p>Debian</p>
+									<a href="https://www.debian.org/index.es.html">debian</a>
+									<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+								</li>
+							</ul>
+						</section>
+					</div>
+					<div class="6u">
+						<section>
+							<header>
+								<h2>Informacion de contacto</h2>
+							</header>
+							<p>mahdsip@gmail.com</p>
+							<ul class="default">
+								<li><a href="https://github.com/mahdsip">Perfil de github</a></li>
+								<li><a href="https://www.swe.siemens.com/spain/web/es/healthcare/med_innova/Pages/amivital.aspx">Proyecto AmiVital</a></li>
+								<li><a href="http://www.oasis-project.eu/">Proyecto OASIS</a></li>
+								<li><a href="http://www.fiware.org/">Proyecto Fiware</a></li>
+							</ul>
+						</section>
+					</div>
+				</div>
+			</div>
+		</div>
+	<!-- Footer -->
+
+	<!-- Copyright -->
+		<div id="copyright">
+			<div class="container">
+				Design: <a href="http://templated.co">TEMPLATED</a> Images: <a href="http://unsplash.com">Unsplash</a> (<a href="http://unsplash.com/cc0">CC0</a>)
+			</div>
+		</div>
+		<!-- Global site tag (gtag.js) - Google Analytics -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=UA-134684500-1"></script>
+		<script>
+		  window.dataLayer = window.dataLayer || [];
+		  function gtag(){dataLayer.push(arguments);}
+		  gtag('js', new Date());
+
+		  gtag('config', 'UA-134684500-1');
+		</script>
+
+	</body>
+</html>
