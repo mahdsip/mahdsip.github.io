@@ -1,0 +1,456 @@
+<!DOCTYPE HTML>
+<!--
+	Monochromed by TEMPLATED
+    templated.co @templatedco
+    Released for free under the Creative Commons Attribution 3.0 license (templated.co/license)
+-->
+<html>
+	<head>
+		<title>familIA: family assistant with RAG - Miguel Angel Huerta's Blog</title>
+		<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+		<meta name="description" content="How I built familIA, a family voice assistant that answers from our documents, WhatsApp chats and Omi conversations: RAG with Amazon Bedrock and S3 Vectors, an orchestrator, OpenVoiceOS, MCP tools without opening ports and a strict split between public code and private data." />
+		<meta name="keywords" content="RAG, Amazon Bedrock, Knowledge Bases, S3 Vectors, Terraform, OpenVoiceOS, MCP, WhatsApp, Omi, privacy, homelab, Raspberry Pi" />
+		<link href='http://fonts.googleapis.com/css?family=Oxygen:400,300,700' rel='stylesheet' type='text/css'>
+		<!--[if lte IE 8]><script src="../../js/html5shiv.js"></script><![endif]-->
+        <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+		<script src="../../js/skel.min.js"></script>
+		<script src="../../js/skel-panels.min.js"></script>
+		<script src="../../js/init-subfolder2.js"></script>
+		<noscript>
+			<link rel="stylesheet" href="../../css/skel-noscript.css" />
+			<link rel="stylesheet" href="../../css/style.css" />
+		</noscript>
+		<!--[if lte IE 8]><link rel="stylesheet" href="../../css/ie/v8.css" /><![endif]-->
+		<!--[if lte IE 9]><link rel="stylesheet" href="../../css/ie/v9.css" /><![endif]-->
+		<style>
+			.data-table {
+				width: 100%;
+				border-collapse: collapse;
+				margin-bottom: 2em;
+				font-size: 0.9em;
+			}
+			.data-table th {
+				background: #131313;
+				color: #fff;
+				padding: 0.6em 1em;
+				text-align: left;
+			}
+			.data-table td {
+				padding: 0.6em 1em;
+				border-bottom: 1px solid #e0e0e0;
+				vertical-align: top;
+			}
+			.data-table tr:nth-child(even) td {
+				background: #f7f7f7;
+			}
+			pre.diagram {
+				background: #f4f4f4;
+				border-left: 4px solid #131313;
+				padding: 1em 1.2em;
+				margin: 1.5em 0;
+				overflow-x: auto;
+				font-family: monospace;
+				font-size: 0.85em;
+				line-height: 1.5em;
+				white-space: pre;
+			}
+			code {
+				font-family: monospace;
+				background: #f4f4f4;
+				padding: 0 0.3em;
+			}
+			blockquote {
+				border-left: 4px solid #131313;
+				margin: 1.5em 0;
+				padding: 0.5em 1.5em;
+				color: #555;
+				font-style: italic;
+			}
+		</style>
+	</head>
+	<body>
+
+	<!-- Header -->
+		<div id="header">
+			<div class="container">
+
+				<!-- Logo -->
+					<div id="logo">
+						<h1><a href="../index.html">Miguel Angel Huerta's Blog</a></h1>
+						<span>Design by TEMPLATED</span>
+						<span><a href="../../software-projects/familia.html">Español</a></span>
+					</div>
+
+				<!-- Nav -->
+					<nav id="nav">
+						<ul>
+							<li><a href="../index.html">Homepage</a></li>
+							<li><a href="../hardware-projects/index.html">Hardware Projects</a></li>
+							<li class="active"><a href="index.html">Software Projects</a></li>
+							<li><a href="../ai-data/index.html">AI & Data</a></li>
+							<li><a href="../vida/index.html">Life</a></li>
+						</ul>
+					</nav>
+
+			</div>
+		</div>
+	<!-- Header -->
+
+	<!-- Main -->
+		<div id="main">
+			<div class="container">
+				<div class="row">
+					<!-- Sidebar -->
+						<div id="sidebar" class="4u">
+							<section>
+								<header>
+									<h2>Links</h2>
+									<span class="byline">Software used in the project</span>
+								</header>
+								<ul class="default">
+									<li><a href="index.html">Back to Software Projects</a></li>
+									<li><a href="https://github.com/mahdsip/familIA">familIA repository</a></li>
+									<li><a href="https://github.com/mahdsip/home-mcp">home-mcp repository</a></li>
+									<li><a href="https://github.com/mahdsip/omi-server">omi-server repository</a></li>
+									<li><a href="https://aws.amazon.com/bedrock/knowledge-bases/">Amazon Bedrock Knowledge Bases</a></li>
+									<li><a href="https://aws.amazon.com/s3/features/vectors/">Amazon S3 Vectors</a></li>
+									<li><a href="https://www.terraform.io/">Terraform</a></li>
+									<li><a href="https://www.openvoiceos.org/">OpenVoiceOS</a></li>
+									<li><a href="https://modelcontextprotocol.io/">Model Context Protocol</a></li>
+									<li><a href="https://github.com/ElDavoo/wa-crypt-tools">wa-crypt-tools</a></li>
+									<li><a href="https://www.omi.me/">Omi</a></li>
+									<li><a href="agente-local.html">Local AI agent</a></li>
+									<li><a href="home-assistant.html">Home Assistant</a></li>
+									<li><a href="nextcloud.html">Nextcloud</a></li>
+								</ul>
+							</section>
+						</div>
+					<!-- Sidebar -->
+					<!-- Content -->
+						<div id="content" class="8u skel-cell-important">
+							<section>
+								<header>
+									<h2>familIA: a family assistant</h2>
+									<span class="byline">How I built a voice assistant that answers from the family's papers, chats and conversations, without any of it ending up in a public repository</span>
+								</header>
+								<figure style="margin: 0 0 1.5em 0;">
+									<img src="../../images/familia-cabecera.jpg" alt="A cloud made of a network of glowing dots with a padlock in the middle" style="width:100%; height:auto;" />
+									<figcaption style="font-size:0.85em; color:#888; margin-top:0.4em; font-style:italic;">The cloud, but with a padlock: the family's documents are indexed in AWS, encrypted with our own key, and the code can be published without leaking any data.</figcaption>
+								</figure>
+								<p>In the post about the <a href="agente-local.html">local AI agent</a> I explained how I built an assistant that runs entirely on a mini PC.
+								This is its big sister: <strong>familIA</strong>, a <em>family</em> assistant that anyone at home can ask out loud about our documents,
+								and that can also switch on a light or tell you what is on tomorrow's calendar.</p>
+								<p>In this post I explain why I built it, what parts it is made of, which alternatives I weighed for each one and how it turned out.
+								As in the previous post, I try to make it useful for understanding the concepts too: RAG, embeddings, metadata, orchestration,
+								MCP tools and, above all, how to keep public code apart from private data.</p>
+								<h3>Why I built it</h3>
+								<p>A family piles up hundreds of papers: everyone's ID card and passport, the family book, medical reports,
+								the car insurance, school certificates, contracts... They are scanned and sorted into folders, but whenever you need a piece of data
+								the same thing happens: <em>where was that certificate? when do the kids' passports expire? what did the last report say?</em></p>
+								<p>I wanted to ask out loud, at home, and get the answer <strong>from our own documents</strong>,
+								together with the file it came from. I had three conditions:</p>
+								<ul class="default">
+									<li><strong>It must not make things up.</strong> If the answer is not in the documents, it has to say it cannot find it,
+									not fill the gap with something that "sounds reasonable".</li>
+									<li><strong>Privacy.</strong> This is the family's most sensitive data. It has to be encrypted, and the code has to be publishable
+									without leaking a single name.</li>
+									<li><strong>Low cost.</strong> This is home use: a few questions a day. Paying for servers that run all month makes no sense.</li>
+								</ul>
+								<p>Why not do everything locally, like the other agent? I considered it. But with small models on a CPU, reading scanned documents,
+								tables and reports well was slow and unreliable, and a voice assistant has to answer within a few seconds.
+								The solution was a middle ground: <strong>the documents are indexed in the cloud, encrypted with our own key and in a European region,
+								and everything that touches the house (the voice, the lights, the calendar) stays on the local network</strong>.</p>
+								<h3>Key concept: what RAG is</h3>
+								<p>A language model knows what it learned during training, and my papers were not part of that training.
+								<strong>RAG</strong> (<em>Retrieval-Augmented Generation</em>) solves this in two steps:</p>
+								<ol class="default">
+									<li><strong>Index</strong> (once, and again whenever the documents change): each document is split into fragments (<em>chunks</em>)
+									and each fragment is turned into an <strong>embedding</strong>, a vector of numbers that represents its meaning.
+									Two texts about the same thing have similar vectors, even if they use different words.</li>
+									<li><strong>Ask</strong>: the question is also turned into a vector, the closest fragments are found
+									and handed to the model as context: "answer using only this".</li>
+								</ol>
+								<p>The quality of a RAG system depends far more on how it indexes than on the model that writes the answer. That is why a large part of the project
+								is about ingestion: how documents are read, how they are split and what metadata they carry.</p>
+								<h3>How the project evolved</h3>
+								<p>As usual, it did not come out in one go. These were the stages:</p>
+								<h4>Stage 1: the knowledge base (September)</h4>
+								<p>First I built the document side: an encrypted S3 bucket, the Amazon Bedrock knowledge base, the vector index
+								and a script that syncs the folders on disk to S3 and generates the metadata for each file. All of it with <strong>Terraform</strong>,
+								so it can be destroyed and recreated with one command. The first version answered with a single Bedrock call
+								(<code>RetrieveAndGenerate</code>) that searched and wrote the answer at the same time.</p>
+								<h4>Stage 2: an orchestrator and the voice (September-October)</h4>
+								<p>I split searching from answering and added an <strong>orchestrator</strong> that decides what to do with each question.
+								Then I connected it to <strong>OpenVoiceOS</strong>, the open voice assistant I run on a Raspberry Pi,
+								and tuned the answers to be short and easy to follow when spoken.</p>
+								<h4>Stage 3: home tools with MCP (November)</h4>
+								<p>The assistant learned to use live data: the state of my devices, the Home Assistant lights and plugs,
+								Plex, the photos and the Nextcloud calendar. Those tools live in a separate project, <strong>home-mcp</strong>.</p>
+								<h4>Stage 4: conversations (November)</h4>
+								<p>Finally I added two new sources: the <strong>WhatsApp chats</strong> from my phone and the conversations recorded by
+								<strong>Omi</strong>, a pendant that transcribes what you say during the day.</p>
+								<h3>The modules and the alternatives I weighed</h3>
+								<h4>1. Where to store the vectors: S3 Vectors</h4>
+								<p>A vector database stores the embeddings and finds the ones closest to a question.
+								Bedrock Knowledge Bases can use several, and here cost was the deciding factor:</p>
+								<table class="data-table">
+									<tr><th>Option</th><th>Pros</th><th>Cons</th></tr>
+									<tr><td><strong>Amazon S3 Vectors</strong> (chosen)</td><td>Pay per use: storage and queries. No servers running.</td><td>Fewer features: for example, it cannot sort results by date.</td></tr>
+									<tr><td>OpenSearch Serverless</td><td>The "classic" Bedrock option, very complete.</td><td>Charges a minimum hourly capacity even when idle. Too expensive for a few questions a day.</td></tr>
+									<tr><td>Aurora PostgreSQL with pgvector</td><td>Real SQL and powerful filters.</td><td>Yet another database to maintain and pay for.</td></tr>
+									<tr><td>External services (Pinecone...)</td><td>Easy to use.</td><td>The data goes to one more third party.</td></tr>
+								</table>
+								<blockquote>Lesson learned: S3 Vectors ranks by similarity, not by date. If you ask for "the most recent ID card", the system returns the most
+								similar fragments, not the newest ones. The fix was to add each file's dates to the metadata and return them with every fragment,
+								so the model can reason with them.</blockquote>
+								<h4>2. How documents are read and split</h4>
+								<p>This is where most of the quality comes from. There are three decisions:</p>
+								<table class="data-table">
+									<tr><th>Decision</th><th>Alternatives</th><th>Choice and reason</th></tr>
+									<tr><td>Reading (<em>parsing</em>)</td><td>Basic text extractor, parsing with a language model</td><td><strong>Model-based parsing</strong> (Claude Haiku) in <strong>multimodal</strong> mode: it understands tables, layout and documents scanned as JPG. It is the lever that improves quality the most.</td></tr>
+									<tr><td>Splitting (<em>chunking</em>)</td><td>Fixed size, semantic, hierarchical, no splitting</td><td><strong>Hierarchical</strong>: it searches with small, precise fragments, but hands the model the larger "parent" fragment so it has context.</td></tr>
+									<tr><td>Embeddings</td><td>Titan v2 at 256, 512 or 1024 dimensions</td><td><strong>1024 dimensions</strong>: the best quality. This value cannot change without reindexing everything, so it had to be chosen well once.</td></tr>
+								</table>
+								<p>I also had to decide <strong>what not to index</strong>. The folders of a medical scan in DICOM format contain hundreds of slice images
+								that are not documents, and Bedrock rejects files larger than 50 MB. The script filters them out before uploading,
+								because with advanced parsing each indexing job processes at most 1,000 files, and you do not want to spend them on junk.
+								I was about to drop photos too (PhotoPrism already handles those), but I reverted it: many important documents
+								are photos of a piece of paper.</p>
+								<h4>3. Metadata: let the folder say whose document it is</h4>
+								<p>Searching by similarity alone is not enough. If I ask about one of the kids' passports, I do not want mine to show up.
+								That is why every document carries filterable <strong>metadata</strong>: whose it is (<code>owner</code>), what it is about (<code>topic</code>),
+								the year, the file type...</p>
+								<p>The obvious alternative was tagging by hand, but nobody keeps that up. Instead, the metadata comes from the <strong>folder structure</strong>
+								we already used (<code>health/person/reports/...</code>). A script walks the tree and writes, next to each document,
+								a <code>.metadata.json</code> file that Bedrock understands:</p>
+<pre class="diagram">
+salud/alice/informes/analisis.pdf
+salud/alice/informes/analisis.pdf.metadata.json
+  { "metadataAttributes": {
+      "topic": "salud", "owner": "alice", "subpath": "informes",
+      "doc_type": "pdf", "year": "2024", ... } }
+</pre>
+								<p>The real names of each person live in a configuration file that <strong>never goes into git</strong>.
+								The repository only holds a template with made-up names.</p>
+								<blockquote>Lesson learned: metadata files should not clutter your folders. At first they were written next to each document,
+								on disk. Now they are generated in a temporary folder, uploaded to S3 next to their document and deleted.</blockquote>
+								<h4>4. Splitting search from answering: the orchestrator</h4>
+								<p>The first version used a single call that searched and wrote the answer at the same time. It was simple, but it mixed two things
+								and could not decide when <em>not</em> to search. I split it into two Lambdas:</p>
+								<ul class="default">
+									<li><strong>The retriever</strong>: it only searches. It takes a question and returns fragments with their source file. It never generates text.</li>
+									<li><strong>The orchestrator</strong>: a cheap model (Claude Haiku) classifies each question. If it is personal ("when does my ID card expire?"),
+									it detects who and what it is about, <strong>always</strong> checks the documents first, and if it finds nothing it says so and stops.
+									If it is general knowledge ("what is the capital of Australia?"), it answers without touching the documents.</li>
+								</ul>
+								<table class="data-table">
+									<tr><th>Option</th><th>Why not (or why)</th></tr>
+									<tr><td>Bedrock <code>RetrieveAndGenerate</code></td><td>A single call, but it does not let you decide when to search and is hard to test in parts. It was the first version.</td></tr>
+									<tr><td>Bedrock Agents</td><td>Designed for long multi-step plans. For this it was more expensive and harder to control. Left as a future extension.</td></tr>
+									<tr><td><strong>Own orchestrator</strong> (chosen)</td><td>A few lines of code, each layer is tested on its own and the "if it is not there, do not make it up" behaviour is explicit.</td></tr>
+								</table>
+								<p>An important privacy detail: the orchestrator can only pick people and topics from a <strong>closed list</strong>
+								injected at deploy time from the private configuration. That way the names are not in the code and the model cannot invent someone.</p>
+								<h4>5. The voice: OpenVoiceOS on a Raspberry Pi</h4>
+								<p>OpenVoiceOS could already talk to models compatible with the OpenAI API, but familIA uses AWS authentication (<strong>SigV4 signing</strong>
+								with an IAM user that can only call one route). Instead of opening the API with a shared key, I added a small
+								<strong>local proxy</strong> on the Raspberry Pi itself: OpenVoiceOS talks to it as if it were OpenAI, and the proxy signs the request to AWS.</p>
+								<table class="data-table">
+									<tr><th>Authentication</th><th>Comment</th></tr>
+									<tr><td>Shared API key</td><td>Simple, but it is one more secret to keep and it can leak.</td></tr>
+									<tr><td>Cognito (users and passwords)</td><td>Designed for people who sign in, not for a device.</td></tr>
+									<tr><td><strong>IAM with SigV4</strong> (chosen)</td><td>Strong authentication at no cost, and the Raspberry Pi's user can only call <code>/ask</code>. The secret key is created outside Terraform, so it is never stored in its state.</td></tr>
+								</table>
+								<p>For the voice I had to tune two things: short answers that are easy to follow when heard, and <em>streaming</em>, so the speaker starts talking sooner.</p>
+								<h4>6. Live data: MCP tools without opening ports</h4>
+								<p>A RAG system only knows what is in the documents. Questions like "what do I have tomorrow?" or "turn off the living-room lights" need
+								<strong>tools</strong>. I implemented them with <strong>MCP</strong> (<em>Model Context Protocol</em>), the open standard that lets models use tools,
+								in my own server, home-mcp, which runs on another Raspberry Pi.</p>
+								<p>The problem is that the model runs in AWS and the house must not be exposed to the internet. The solution is called <strong>return of control</strong>:</p>
+<pre class="diagram">
+Raspberry Pi (voice) ──► /ask {question, available tools}          ──► orchestrator (AWS)
+Raspberry Pi         ◄── "I want to call calendar.tomorrow"         ◄── model
+Raspberry Pi ──► MCP over SSH ──► home-mcp ──► Nextcloud (local network)
+Raspberry Pi         ──► /ask {..., tool result}                    ──► orchestrator
+Raspberry Pi         ◄── "Tomorrow you have the dentist at five"    ◄── model
+</pre>
+								<p>The orchestrator never runs the tools: it hands the request back to the Raspberry Pi, which runs it locally and sends back the result.
+								The Raspberry Pi always opens the connection, so no port has to be opened at home.</p>
+								<table class="data-table">
+									<tr><th>Alternative</th><th>Why I discarded it</th></tr>
+									<tr><td>Let the Lambda call Home Assistant or Nextcloud</td><td>It forces you to expose the home services to the internet.</td></tr>
+									<tr><td>A VPN between AWS and home</td><td>More infrastructure and more cost for home use.</td></tr>
+									<tr><td>An MCP server over HTTP on the local network</td><td>One more open port. With SSH and a <em>forced command</em> in <code>authorized_keys</code>, that key can only start the MCP server: no shell, no tunnels.</td></tr>
+								</table>
+								<p>Sensitive actions, such as switching on certain plugs or creating an appointment, are "parked" and the assistant asks "do you confirm?".
+								The confirmation token stays on the Raspberry Pi and never travels to AWS.</p>
+								<h4>7. WhatsApp chats</h4>
+								<p>WhatsApp keeps an encrypted daily backup on the phone. With the Nextcloud app on the phone that backup reaches my server on its own,
+								and from there my PC. The challenge is decrypting it:</p>
+								<ul class="default">
+									<li>Older backups (<code>.crypt14</code>) use a key that only lives on the phone, and extracting it requires <em>root</em>. Discarded.</li>
+									<li>Backups with end-to-end encryption (<code>.crypt15</code>) can be decrypted if you choose the <strong>64-digit key</strong>
+									instead of a password. WhatsApp shows it only once: you have to store it in a password manager.</li>
+									<li>The Google Drive backup is no use: it cannot be downloaded.</li>
+								</ul>
+								<p>A script decrypts the backup locally with <strong>wa-crypt-tools</strong> and exports each chat to Markdown, with the conversation grouped by day.
+								Those files are synced to the knowledge base like any other document, with the topic <code>conversaciones</code> and the subtopic <code>whatsapp</code>.</p>
+								<blockquote>Lesson learned: the wa-crypt-tools release on PyPI cannot read the current backup headers. It worked with a pinned version
+								of its main branch. And since that code receives the key, it is worth reviewing it before upgrading.</blockquote>
+								<h4>8. Omi conversations</h4>
+								<p>Omi is a pendant that records and transcribes conversations. I set up its <em>webhooks</em> so that every conversation and every daily summary
+								lands in a bucket of mine (that is the <strong>omi-server</strong> project). What was missing was for the knowledge base to read them and update itself.</p>
+								<p>Here a constraint showed up: a Bedrock data source has to be <strong>in the same region</strong> as the knowledge base,
+								and the Omi bucket was in another one. I weighed three options:</p>
+								<table class="data-table">
+									<tr><th>Option</th><th>Comment</th></tr>
+									<tr><td>Cross-region S3 replication</td><td>No code, but it would index Omi's raw JSON, full of internal fields and with the conversation as escaped text. Poor quality.</td></tr>
+									<tr><td>Move the Omi bucket to another region</td><td>It means redeploying and changing the URLs in the app, and the raw-JSON problem remains.</td></tr>
+									<tr><td><strong>A Lambda that converts each event</strong> (chosen)</td><td>It fires on every new conversation, turns it into readable Markdown with its metadata and writes it to a bucket in the right region, which is a <strong>second data source</strong> of the knowledge base.</td></tr>
+								</table>
+								<p>The first run processes everything already there, including the full export of the Omi account (memories, tasks and chats with its assistant).
+								Since then, every new conversation is indexed within seconds. The audio and the profile (which includes the voiceprint) are never read:
+								the Lambda's permission does not even reach them.</p>
+								<blockquote>Lesson learned: in a versioned bucket, deleting an object that does not exist does not fail: it creates a "delete marker" and fires an event.
+								I caught it in testing: the converter would have triggered hundreds of useless reindexing jobs on the first load. Now it checks first whether the object exists.</blockquote>
+								<h4>9. The private part: what goes to GitHub and what does not</h4>
+								<p>This is what the project taught me the most. The repository is <strong>public</strong>, and the data is the most private in the house.
+								The rule is simple: <strong>git only holds code and templates</strong>.</p>
+								<table class="data-table">
+									<tr><th>What</th><th>Where it lives</th></tr>
+									<tr><td>Code, Terraform, <code>*.example</code> templates</td><td>GitHub</td></tr>
+									<tr><td>Documents, chats and conversations</td><td>S3, encrypted with our own KMS key, with no public access</td></tr>
+									<tr><td>Terraform variables, people's names, keys</td><td>Files ignored by git on the PC, with <code>600</code> permissions</td></tr>
+									<tr><td>Terraform state</td><td>A separate bucket, never in the repository</td></tr>
+									<tr><td>Notes with real data (identifiers, paths, decisions)</td><td>My private notes in Nextcloud</td></tr>
+								</table>
+								<p>Everything that is not on GitHub must be recoverable if the PC breaks. That is why there is a weekly backup of those files
+								to the homelab disk, organised by project. Private SSH keys are not copied: they are regenerated.</p>
+								<p>And scheduled jobs get their own identity with the least privilege. The job that uploads the WhatsApp chats every Sunday
+								is an AWS user that can only list, upload and delete in its own folder: it cannot read any document or touch the knowledge base.</p>
+								<blockquote>Lesson learned: a scheduled job cannot renew a single sign-on (SSO) session. The first cron used my session and would have
+								stopped working as soon as it expired. And if the PC is off at cron time, nothing happens that week: a systemd timer with <code>Persistent=true</code>
+								runs it when the PC is switched on.</blockquote>
+								<h3>The final result</h3>
+								<p>This is the complete architecture:</p>
+<pre class="diagram">
+PC
+ ├── Family documents ──── weekly sync + metadata ──────────┐
+ └── WhatsApp backup ──► decrypt ──► Markdown ──────────────┤
+                                                            ▼
+AWS (European region, everything encrypted with our own KMS key)
+ ├── S3 documents ──┐
+ ├── S3 Omi ◄── converter Lambda ◄── Omi webhooks           │
+ │                  ▼                                       │
+ ├── Bedrock Knowledge Base ── Titan v2 (embeddings) ── S3 Vectors
+ │        ▲            └── auto-sync whenever something changes
+ │        │ search only
+ ├── Retriever Lambda
+ │        ▲
+ └── Orchestrator Lambda (Claude Haiku) ◄── API Gateway (IAM / SigV4)
+                                                  ▲
+Home (local network)                              │
+ ├── Raspberry Pi with OpenVoiceOS + proxy ───────┘
+ │        └── MCP over SSH (forced command)
+ └── Raspberry Pi with home-mcp ──► Home Assistant, Nextcloud, Plex, photos, monitoring
+</pre>
+								<p>A typical conversation:</p>
+								<ul class="default">
+									<li>"When does my daughter's passport expire?" → personal question: the orchestrator detects the person and the topic, searches only her documents and answers with the date and the source file.</li>
+									<li>"What did we say on Tuesday about the holidays?" → it searches the Omi conversations and the chats.</li>
+									<li>"Turn off the living-room lights" → a Home Assistant tool, run at home.</li>
+									<li>"How tall is the Eiffel Tower?" → general knowledge: it answers without looking at the documents.</li>
+								</ul>
+								<p><strong>What works well</strong></p>
+								<ul class="default">
+									<li>Answers about documents always cite the file they come from, and if there is nothing, it says so.</li>
+									<li>The knowledge base reindexes itself as soon as something changes in S3: when I sync documents, when an Omi conversation arrives or when the chats are uploaded on Sunday.</li>
+									<li>Running costs are a few dollars a month: no server is ever running. The expensive part is the first indexing, paid once.</li>
+									<li>All the infrastructure is in Terraform: it can be destroyed and recreated, and the repository can be shown without fear.</li>
+								</ul>
+								<p><strong>Honest limitations</strong></p>
+								<ul class="default">
+									<li><strong>It is not 100% local.</strong> The documents are processed in AWS. They are encrypted with my key and kept in Europe, but it is a matter of trust that everyone has to weigh.</li>
+									<li><strong>Dates do not sort.</strong> For "the most recent", it depends on the model reasoning with the dates it receives, or on filtering by year.</li>
+									<li><strong>WhatsApp has no names.</strong> The backup does not include the address book, so one-to-one chats show up with the phone number.</li>
+									<li><strong>Third-party data.</strong> The chats and conversations include what other people say. Something to keep in mind before indexing them.</li>
+								</ul>
+								<h3>Next steps</h3>
+								<ul class="default">
+									<li>Match the WhatsApp chats with the phone's contacts so they show up with names.</li>
+									<li>Index cards for the PhotoPrism photos and the Plex films: a short text per item with title, people and place.</li>
+									<li>Measure answer quality with a set of test questions.</li>
+								</ul>
+								<p>What I take away from this project is that a useful assistant with private data does not depend only on the model:
+								it depends on how you organise the data, what you leave out, who can do what, and making sure nothing sensitive ends up where it should not.</p>
+							</section>
+						</div>
+					<!-- /Content -->
+				</div>
+			</div>
+		</div>
+	<!-- Main -->
+
+	<!-- Footer -->
+		<div id="footer">
+			<div class="container">
+				<div class="row">
+					<div class="3u">
+						<section>
+							<ul class="style1">
+								<li><img src="../../images/pics05.jpg" width="78" height="78" alt="">
+									<p>KDE Project</p>
+									<a href="https://www.kde.org/">kde.org</a>
+									<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+								</li>
+							</ul>
+						</section>
+					</div>
+					<div class="3u">
+						<section>
+							<ul class="style1">
+								<li class="first"><img src="../../images/debian.jpg" width="78" height="78" alt="">
+									<p>Debian</p>
+									<a href="https://www.debian.org/index.es.html">debian</a>
+									<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+								</li>
+							</ul>
+						</section>
+					</div>
+					<div class="6u">
+						<section>
+							<header>
+								<h2>Contact Information</h2>
+							</header>
+							<p>mahdsip@gmail.com</p>
+							<ul class="default">
+								<li><a href="https://github.com/mahdsip">Github Profile</a></li>
+								<li><a href="https://www.swe.siemens.com/spain/web/es/healthcare/med_innova/Pages/amivital.aspx">AmiVital Project</a></li>
+								<li><a href="http://www.oasis-project.eu/">OASIS Project</a></li>
+								<li><a href="http://www.fiware.org/">Fiware Project</a></li>
+							</ul>
+						</section>
+					</div>
+				</div>
+			</div>
+		</div>
+	<!-- Footer -->
+
+	<!-- Copyright -->
+		<div id="copyright">
+			<div class="container">
+				Design: <a href="http://templated.co">TEMPLATED</a> Images: <a href="http://unsplash.com">Unsplash</a> (<a href="http://unsplash.com/cc0">CC0</a>)
+			</div>
+		</div>
+		<!-- Global site tag (gtag.js) - Google Analytics -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=UA-134684500-1"></script>
+		<script>
+		  window.dataLayer = window.dataLayer || [];
+		  function gtag(){dataLayer.push(arguments);}
+		  gtag('js', new Date());
+
+		  gtag('config', 'UA-134684500-1');
+		</script>
+
+	</body>
+</html>
