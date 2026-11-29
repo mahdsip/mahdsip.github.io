@@ -1,0 +1,423 @@
+<!DOCTYPE HTML>
+<!--
+	Monochromed by TEMPLATED
+    templated.co @templatedco
+    Released for free under the Creative Commons Attribution 3.0 license (templated.co/license)
+-->
+<html>
+	<head>
+		<title>Picasa: monitoring my Raspberry Pi network - Miguel Angel Huerta's Blog</title>
+		<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+		<meta name="description" content="How I built Picasa, the monitoring of the ten Raspberry Pis at home: Prometheus, Grafana with a network map, service probes, phone alerts through Home Assistant, automatic updates with rollback and backups." />
+		<meta name="keywords" content="Prometheus, Grafana, Alertmanager, node_exporter, blackbox_exporter, Home Assistant, Docker, unattended-upgrades, rsync, homelab, Raspberry Pi, monitoring" />
+		<link href='http://fonts.googleapis.com/css?family=Oxygen:400,300,700' rel='stylesheet' type='text/css'>
+		<!--[if lte IE 8]><script src="../../js/html5shiv.js"></script><![endif]-->
+        <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+		<script src="../../js/skel.min.js"></script>
+		<script src="../../js/skel-panels.min.js"></script>
+		<script src="../../js/init-subfolder2.js"></script>
+		<noscript>
+			<link rel="stylesheet" href="../../css/skel-noscript.css" />
+			<link rel="stylesheet" href="../../css/style.css" />
+		</noscript>
+		<!--[if lte IE 8]><link rel="stylesheet" href="../../css/ie/v8.css" /><![endif]-->
+		<!--[if lte IE 9]><link rel="stylesheet" href="../../css/ie/v9.css" /><![endif]-->
+		<style>
+			.data-table {
+				width: 100%;
+				border-collapse: collapse;
+				margin-bottom: 2em;
+				font-size: 0.9em;
+			}
+			.data-table th {
+				background: #131313;
+				color: #fff;
+				padding: 0.6em 1em;
+				text-align: left;
+			}
+			.data-table td {
+				padding: 0.6em 1em;
+				border-bottom: 1px solid #e0e0e0;
+				vertical-align: top;
+			}
+			.data-table tr:nth-child(even) td {
+				background: #f7f7f7;
+			}
+			pre.diagram {
+				background: #f4f4f4;
+				border-left: 4px solid #131313;
+				padding: 1em 1.2em;
+				margin: 1.5em 0;
+				overflow-x: auto;
+				font-family: monospace;
+				font-size: 0.85em;
+				line-height: 1.5em;
+				white-space: pre;
+			}
+			code {
+				font-family: monospace;
+				background: #f4f4f4;
+				padding: 0 0.3em;
+			}
+			blockquote {
+				border-left: 4px solid #131313;
+				margin: 1.5em 0;
+				padding: 0.5em 1.5em;
+				color: #555;
+				font-style: italic;
+			}
+		</style>
+	</head>
+	<body>
+
+	<!-- Header -->
+		<div id="header">
+			<div class="container">
+
+				<!-- Logo -->
+					<div id="logo">
+						<h1><a href="../index.html">Miguel Angel Huerta's Blog</a></h1>
+						<span>Design by TEMPLATED</span>
+						<span><a href="../../software-projects/picasa.html">Español</a></span>
+					</div>
+
+				<!-- Nav -->
+					<nav id="nav">
+						<ul>
+							<li><a href="../index.html">Homepage</a></li>
+							<li><a href="../hardware-projects/index.html">Hardware Projects</a></li>
+							<li class="active"><a href="index.html">Software Projects</a></li>
+							<li><a href="../ai-data/index.html">AI & Data</a></li>
+							<li><a href="../vida/index.html">Life</a></li>
+						</ul>
+					</nav>
+
+			</div>
+		</div>
+	<!-- Header -->
+
+	<!-- Main -->
+		<div id="main">
+			<div class="container">
+				<div class="row">
+					<!-- Sidebar -->
+						<div id="sidebar" class="4u">
+							<section>
+								<header>
+									<h2>Links</h2>
+									<span class="byline">Software used in the project</span>
+								</header>
+								<ul class="default">
+									<li><a href="index.html">Back to Software Projects</a></li>
+									<li><a href="https://github.com/mahdsip/monitoring">monitoring repository (Picasa)</a></li>
+									<li><a href="https://github.com/mahdsip/familIA">familIA repository</a></li>
+									<li><a href="https://github.com/mahdsip/home-mcp">home-mcp repository</a></li>
+									<li><a href="https://prometheus.io/">Prometheus</a></li>
+									<li><a href="https://grafana.com/">Grafana</a></li>
+									<li><a href="https://prometheus.io/docs/alerting/latest/alertmanager/">Alertmanager</a></li>
+									<li><a href="https://github.com/prometheus/node_exporter">node_exporter</a></li>
+									<li><a href="https://github.com/prometheus/blackbox_exporter">blackbox_exporter</a></li>
+									<li><a href="https://wiki.debian.org/UnattendedUpgrades">unattended-upgrades</a></li>
+									<li><a href="familia.html">familIA</a></li>
+									<li><a href="agente-local.html">Local AI agent</a></li>
+									<li><a href="home-assistant.html">Home Assistant</a></li>
+									<li><a href="nextcloud.html">Nextcloud</a></li>
+								</ul>
+							</section>
+						</div>
+					<!-- Sidebar -->
+					<!-- Content -->
+						<div id="content" class="8u skel-cell-important">
+							<section>
+								<header>
+									<h2>Picasa: monitoring my Raspberry Pi network</h2>
+									<span class="byline">How I went from "let me check whether something is down" to a map of the house in Grafana, phone alerts and automatic maintenance with rollback</span>
+								</header>
+								<figure style="margin: 0 0 1.5em 0;">
+									<img src="../../images/picasa-monitorizacion.svg" alt="Several Raspberry Pi connected to Prometheus, Grafana and a phone alert" style="width:100%; height:auto;" />
+									<figcaption style="font-size:0.85em; color:#888; margin-top:0.4em; font-style:italic;">Ten machines, one screen: each Raspberry Pi publishes its metrics, pimonitor collects them and turns them into a map, alerts and maintenance jobs.</figcaption>
+								</figure>
+								<p>In the posts about <a href="familia.html">familIA</a> and the <a href="agente-local.html">local AI agent</a> I kept mentioning, almost in passing,
+								the Raspberry Pis at home: one for photos, one for Nextcloud, one for voice, one for TV... Over time
+								they became a small fleet, and a fleet needs watching. <strong>Picasa</strong> is the name I give to the project that does it:
+								monitoring all those machines, from metrics to automatic updates.</p>
+								<p>In this post I explain why I built it, which machines there are, what it is made of, which alternatives I had for each decision and which failures taught me something.
+								As usual, I try to make it useful for understanding the concepts too: metrics, <em>scraping</em>, PromQL, alerts, probes and why maintenance should be automated with a safety net.</p>
+								<h3>Why I built it</h3>
+								<p>When you have one Raspberry Pi, you look at it now and then. When you have ten, you only find out something is wrong when someone at home says
+								"the TV doesn't work" or "my photo won't load". I wanted the opposite: to find out first, and with little noise. I set four conditions:</p>
+								<ul class="default">
+									<li><strong>One screen.</strong> See at a glance which machines are alive, how hard they work, how hot they get and whether services respond.</li>
+									<li><strong>Useful alerts, not noise.</strong> A phone notification when something important happens (a machine down, a dangerous temperature), and nothing else.</li>
+									<li><strong>Maintenance that does not depend on my memory.</strong> System and container updates without SSH-ing into every machine, but without the fear that an update breaks something.</li>
+									<li><strong>Nothing new exposed.</strong> Monitoring that opens ports everywhere is one more problem, not a solution.</li>
+								</ul>
+								<h3>Key concept: how a machine is monitored</h3>
+								<p>Before the pieces, three ideas that repeat throughout the project:</p>
+								<ol class="default">
+									<li><strong>A metric is a named number with labels that changes over time.</strong> For example, <code>node_thermal_zone_temp{instance="pimonitor"}</code> is 52 now and 54 fifteen seconds later.
+									Storing those numbers over time is what makes graphs and problem detection possible.</li>
+									<li><strong>An exporter</strong> is a small program that publishes a machine's metrics on a plain-text web page. The standard for Linux is <strong>node_exporter</strong>: CPU, memory, disks, network, temperature...</li>
+									<li><strong>Prometheus</strong> does <em>scraping</em>: every so often it visits each exporter's page and stores what it reads. The server asks; the machines do not push. That simplifies security a lot:
+									machines do not need to know where the server is or hold credentials to talk to it.</li>
+								</ol>
+								<p>Those three ideas give you the basics. The rest of the project is deciding what else to measure, how to show it, when to alert and how to keep everything up to date.</p>
+								<h3>The map of the house: what is watched</h3>
+								<p>Every machine is a Raspberry Pi except my desktop computer. Each has a role, and the role decides which services must be probed on it:</p>
+								<table class="data-table">
+									<tr><th>Machine</th><th>What it does</th></tr>
+									<tr><td><strong>pimonitor</strong></td><td>Raspberry Pi 4 running the monitoring itself: Prometheus, Grafana, Alertmanager and the probes.</td></tr>
+									<tr><td><strong>pihole</strong></td><td>DNS for the whole house with ad blocking, the reverse proxy that publishes a few services and the incoming VPN.</td></tr>
+									<tr><td><strong>homeassistant</strong></td><td>Home Assistant: home automation and, for this project, the one that delivers notifications to phones.</td></tr>
+									<tr><td><strong>nextcloudpi</strong></td><td>The private cloud: files, calendars, contacts and my notes.</td></tr>
+									<tr><td><strong>pidata</strong></td><td>The big disks and the backups of all the others.</td></tr>
+									<tr><td><strong>photos</strong></td><td>PhotoPrism on a Raspberry Pi 5 with an SSD. The original photos live on pidata.</td></tr>
+									<tr><td><strong>openwearables</strong></td><td>Health data from the watch and the iPhone, reachable only through Tailscale.</td></tr>
+									<tr><td><strong>openvoice</strong></td><td>The speaker with OpenVoiceOS, the face of familIA.</td></tr>
+									<tr><td><strong>mcpserver</strong></td><td>The <em>home-mcp</em> server, with the tools the assistant uses to query the house.</td></tr>
+									<tr><td><strong>tv</strong></td><td>Tvheadend: Madrid's digital TV and a list of US channels over the internet.</td></tr>
+								</table>
+								<p>Every machine runs the same exporter and only the services on top differ. That is what makes the fleet manageable:
+								if every machine looks the same to Prometheus, a new machine costs one line of configuration.</p>
+								<h3>How the project evolved</h3>
+								<p>It did not come out all at once either. It grew in batches:</p>
+								<h4>Stage 1: the basic stack (early November)</h4>
+								<p>The first commit already had the essentials: Prometheus scraping <code>node_exporter</code> on every machine, Grafana with a dashboard and temperature alerts reaching my phone through Home Assistant.
+								All in Docker on pimonitor, with data in volumes so containers can be recreated without losing anything.</p>
+								<h4>Stage 2: a map instead of a table (November)</h4>
+								<p>A dashboard with dozens of panels is tiring. I redid it as a <strong>network map</strong>: the router, the machines hanging from it, and on each card its status, temperature, CPU, memory and the services it offers.
+								Then I added what I missed when looking at it: voltage, RAM percentage and pending updates.</p>
+								<h4>Stage 3: automatic maintenance (November)</h4>
+								<p>With the machines in view came the uncomfortable question: how many have updates waiting? I added my own collectors to measure it and two automations:
+								system updates with staggered reboots, and a weekly container update with rollback.</p>
+								<h4>Stage 4: per-machine documentation and backups (late November)</h4>
+								<p>Finally I put in the repository what I had installed by hand on each Raspberry Pi: weekly backups of every machine, PhotoPrism, Open Wearables, DNS, television...
+								A machine that only exists in your memory cannot be rebuilt.</p>
+								<h3>The modules and the alternatives I considered</h3>
+								<h4>1. Where to store and query metrics: Prometheus</h4>
+								<table class="data-table">
+									<tr><th>Option</th><th>Pros</th><th>Cons</th></tr>
+									<tr><td><strong>Prometheus + node_exporter</strong> (chosen)</td><td>The standard. Powerful query language (PromQL), alert rules included and light on a Raspberry Pi 4. Machines only publish; they need no credentials.</td><td>Local storage, no high availability: if pimonitor goes down, there is no monitoring.</td></tr>
+									<tr><td>Zabbix</td><td>Complete, with agents.</td><td>Heavy: relational database, server, web interface. Too much for ten machines.</td></tr>
+									<tr><td>InfluxDB + Telegraf</td><td>Good time-series storage.</td><td>Agents push data to the server, which requires keys on every machine.</td></tr>
+									<tr><td>Netdata / Uptime Kuma</td><td>Very easy to install.</td><td>A dashboard per machine, or availability only. Not suited to comparing machines or building a single map.</td></tr>
+								</table>
+								<h4>2. Custom collectors: the <em>textfile collector</em></h4>
+								<p><code>node_exporter</code> does not know how many packages are pending an update or whether a Docker image has a new version. For that I wrote <strong>familia-host-metrics</strong>, a Python script
+								(standard library only, so nothing needs installing on the Raspberry Pis) that runs daily and writes a text file with the metrics.
+								<code>node_exporter</code> has a feature, the <strong>textfile collector</strong>, that publishes any <code>.prom</code> file in a directory.</p>
+								<table class="data-table">
+									<tr><th>Alternative</th><th>Why or why not</th></tr>
+									<tr><td>Write my own exporter with its own port</td><td>One more service to maintain and one more open port on every machine.</td></tr>
+									<tr><td>Have Prometheus run scripts over SSH</td><td>It is not designed for that, and it would give Prometheus access keys to every machine.</td></tr>
+									<tr><td><strong>Write files for the textfile collector</strong> (chosen)</td><td>No new ports or services: the script ends and <code>node_exporter</code>, which already exists, publishes the result.</td></tr>
+								</table>
+								<p>With that mechanism the dashboard shows per machine the pending packages, whether a reboot is required, which Docker images have a new version and the Pi-hole versions.
+								I also publish metrics from my own jobs this way, such as the weekly updater or the television channel refresh.</p>
+								<h4>3. Seeing service status: blackbox_exporter</h4>
+								<p>A machine answering does not mean its services work. Pi-hole can be up and not resolve names. <strong>blackbox_exporter</strong> tests from the outside,
+								as a user would: it opens an HTTP page, completes a TLS handshake, connects to a port or queries a DNS server.
+								I defined six probe modules: <code>http_up</code>, <code>http_auth</code>, <code>https_lan</code> (self-signed certificate on the local network), <code>https_public</code>, <code>tcp_open</code> and <code>dns_resolve</code>.</p>
+								<p>And the probes are not written by hand: they come from the same YAML inventory that generates the dashboard (see the next section).
+								If I add a service to a machine, it shows up as a probe and as a green or red indicator on its card.</p>
+								<h4>4. The dashboard as code</h4>
+								<p>A Grafana dashboard is a huge JSON file and, if I edit it by hand in the interface, I can neither reproduce it nor review a change. I wrote a generator,
+								<code>build_dashboard.py</code>, that reads a <strong>YAML inventory</strong> (each machine with its role, Raspberry Pi model, what hangs from what, and which disks and services it has) and produces:</p>
+								<ul class="default">
+									<li>The <strong>dashboard</strong> "Casa · red y dispositivos", with the network map as a <em>Canvas</em> panel.</li>
+									<li>The <strong>list of probe targets</strong> that Prometheus uses.</li>
+								</ul>
+								<p>Grafana and its data source are <strong>provisioned</strong> from files and read-only: the repository is the source of truth and the web interface cannot drift from it.
+								There is also a script, <code>check_queries.py</code>, that runs every PromQL query of the dashboard against a real Prometheus to catch broken panels before I see them empty.</p>
+								<table class="data-table">
+									<tr><th>Option</th><th>Comment</th></tr>
+									<tr><td>Dashboard edited in the UI</td><td>Quick at first. It cannot be reviewed, versioned or recreated if the volume is lost.</td></tr>
+									<tr><td>Community dashboards (Node Exporter Full)</td><td>Excellent for the detail of one machine. I keep it as the detail view of each machine.</td></tr>
+									<tr><td><strong>Generated from a YAML file</strong> (chosen)</td><td>One entry per machine, with automated tests. The real inventory, with public hostnames, stays out of the repository.</td></tr>
+								</table>
+								<blockquote>Lesson learned: Grafana has its quirks. A <code>byRegexp</code> pattern without <code>/…/</code> is anchored as <code>^…$</code> and does not match what you expect;
+								Canvas panel colours only work with the <em>thresholds</em> colour mode; and PromQL does not accept <code>ln(2)</code> as a constant. All of it went into the README so I never lose an afternoon to it again.</blockquote>
+								<h4>5. Phone alerts: Alertmanager and Home Assistant</h4>
+								<p>Prometheus evaluates <strong>rules</strong> (a query with a threshold and a duration) and, when they hold, passes the alert to <strong>Alertmanager</strong>, which groups, repeats and routes it.
+								The destination here is Home Assistant, which already knows my phones. Alertmanager calls a <em>webhook</em> and a Home Assistant automation sends the push notification to two specific phones.</p>
+								<table class="data-table">
+									<tr><th>Alternative</th><th>Why or why not</th></tr>
+									<tr><td>Email</td><td>It needs an outgoing mail server and alerts get lost among the rest of the mail.</td></tr>
+									<tr><td>Telegram, ntfy or another external service</td><td>Works, but adds a third party and one more secret. I already have an app on the phones that talks to Home Assistant.</td></tr>
+									<tr><td><strong>Webhook to Home Assistant</strong> (chosen)</td><td>Everything stays on the local network. The webhook is <code>local_only</code> and its identifier is random. The notification texts come from each rule's annotations.</td></tr>
+								</table>
+								<p>These are the alerts I have now:</p>
+								<ul class="default">
+									<li><strong>High temperature</strong>: a CPU above 80 °C for 5 minutes. A hold time (<code>keep_firing_for</code>) stops it from firing and clearing every half minute when the temperature hovers around the threshold.</li>
+									<li><strong>Under-voltage</strong>: the Raspberry Pis report when the power supply does not deliver enough voltage. It is a classic fault that causes mysterious hangs.</li>
+									<li><strong>Machine down</strong>: Prometheus cannot read <code>node_exporter</code> for 5 minutes. Five minutes is long enough not to fire on a normal reboot or an update.</li>
+									<li><strong>Television channel without source</strong> and <strong>channel refresh failed</strong>, for the IPTV lists on tv.</li>
+								</ul>
+								<blockquote>Lesson learned: an alert has its own blind spots. If the one that goes down is pimonitor (where Prometheus lives) or Home Assistant (the notifier), the "machine down" alert cannot arrive. I wrote that down in the rule itself.
+								I also excluded my desktop computer from that alert: I switch it off often and an alert that fires every night ends up ignored.</blockquote>
+								<h4>6. Updating without fear: the operating system</h4>
+								<p>Keeping machines up to date is the best defence, and also the fastest way to break them remotely. I used <strong>unattended-upgrades</strong>, Debian's mechanism, with an install script that adds three things:</p>
+								<ul class="default">
+									<li><strong>Staggered reboots.</strong> Each machine reboots, only if needed, at a different time. So they do not all restart at once.</li>
+									<li><strong>Dry run first.</strong> Before applying anything, the script simulates the update and <strong>refuses to continue if it would uninstall a package</strong> I have not approved.</li>
+									<li><strong>Inventory.</strong> A read-only script lists what is pending on a machine, so I can decide before acting.</li>
+								</ul>
+								<h4>7. Updating without fear: containers</h4>
+								<p>Almost every service runs in Docker with the <code>latest</code> tag, so they update themselves if someone pulls the image. That is convenient and dangerous: a new image may not start.
+								I wrote <strong>familia-docker-update</strong>, which every Monday at 02:30 runs this cycle for each container:</p>
+<pre class="diagram">
+1. pull         download the new image
+2. backup       database dump or volume archive
+3. recreate     start the container with the new image
+4. health       does it answer? (HTTP from the host or a command inside the container)
+5. on failure   go back to the previous image and restore the backup
+</pre>
+<table class="data-table">
+	<tr><th>Option</th><th>Comment</th></tr>
+	<tr><td>Update by hand</td><td>Safe, but it gets forgotten. With several Docker machines, it ends up forgotten.</td></tr>
+	<tr><td>Watchtower and similar</td><td>They update and restart, but do not check that the service works nor restore the data after a failed migration.</td></tr>
+	<tr><td>Pin versions and review every change</td><td>The most prudent option, but constant work. I keep it for Open Wearables, where I read the release notes before upgrading.</td></tr>
+	<tr><td><strong>Own updater with rollback</strong> (chosen)</td><td>A Python script with each machine's configuration in a JSON file: health check, timeout and type of prior backup.</td></tr>
+</table>
+<p>The prior backup depends on the service: a full <code>mariadb-dump</code> for databases (with rotation: on photos I keep the last three), or a <code>volume-tar</code> that stops the service, archives its volume and <strong>restores it if a rollback is needed</strong>.
+That matters for Grafana, whose database migrates on upgrade and does not accept the old image back without the old data.</p>
+<blockquote>Lesson learned: rollback is the part people forget, and it is what gives meaning to everything else. An updater that only knows how to move forward is not automation, it is a risk scheduled for half past two in the morning.</blockquote>
+<h4>8. Backups of every machine</h4>
+<p>If monitoring tells me a machine has broken, the backup tells me how much it costs to recover it. Two jobs on pidata:</p>
+<ul class="default">
+	<li><strong>Every Saturday at 03:00</strong>, a full copy of each Raspberry Pi with <code>rsync</code> over SSH and <strong>hard links</strong>: <code>latest</code> and <code>previous</code> are kept as full copies, but only changes take up space. The copy is written to a temporary folder and rotated only if it finishes successfully.</li>
+	<li><strong>Every Sunday at 23:55</strong>, a copy of the data folders to a second disk, plus the export of my Nextcloud passwords, contacts, calendars and tasks.</li>
+</ul>
+<p>Two security details I like. pidata's key on each machine has a <strong>forced command</strong>: it only allows the sending side of <code>rsync</code> in read mode, no shell or anything else, and only from pidata.
+And the second disk is <strong>physically powered off</strong> except during the copy: pidata asks Home Assistant, through a webhook, to switch on its plug, copies, unmounts the disk and powers it off again.
+A copy that neither a system failure nor ransomware can reach, because the disk is not connected to power.</p>
+<h4>9. Small failures that teach</h4>
+<p>Tidying the machines one by one left several proofs that "installed" and "well installed" are not the same:</p>
+<ul class="default">
+	<li><strong>MariaDB listening on all interfaces.</strong> On the Nextcloud machine, the Debian package enables MariaDB through a systemd <em>socket</em> on all interfaces, which overrides the <code>bind-address = 127.0.0.1</code> setting. The fix is a small socket override so it listens only locally.</li>
+	<li><strong>Docker starts before the network disk.</strong> On the photos machine, the originals are mounted over Samba from pidata. If Docker started before the mount (for example after a power cut), the container did not start and Docker did not retry. Now Docker waits for the mount, but if pidata is off it starts anyway.</li>
+	<li><strong>A failing USB adapter.</strong> One particular USB-SATA adapter hangs in UAS mode. It is disabled with a boot parameter for that device.</li>
+	<li><strong>An exporter only for Prometheus.</strong> On the health-data machine, <code>node_exporter</code> accepts connections only from Prometheus's address through its own nftables table.</li>
+</ul>
+<h4>10. The private part: what goes to GitHub and what does not</h4>
+<p>The repository is <strong>public</strong>, and it describes my home. The rule is the same as in familIA: <strong>git only holds code and templates</strong>.</p>
+<table class="data-table">
+	<tr><th>What</th><th>Where it lives</th></tr>
+	<tr><td>Scripts, rules, compose files, <code>*.example</code> templates</td><td>GitHub</td></tr>
+	<tr><td>Real configuration (inventory, <code>prometheus.yml</code>, per-machine <code>.conf</code> files)</td><td>Git-ignored files with 600 permissions</td></tr>
+	<tr><td>Home Assistant token and webhook URL</td><td>Ignored <code>secrets/</code> folders, read with <code>credentials_file</code> and <code>url_file</code></td></tr>
+	<tr><td>Details of the real installation (addresses, disks, decisions)</td><td>My private notes in Nextcloud</td></tr>
+</table>
+<p>And what is not in git must not be lost: pidata's weekly copy includes those private files.</p>
+<h3>The final result</h3>
+<p>This is how the data flows:</p>
+<pre class="diagram">
+Every Raspberry Pi
+ ├── node_exporter :9100 ◄── .prom files from familia-host-metrics (daily)
+ └── Services: Pi-hole, PhotoPrism, Nextcloud, Tvheadend...
+
+pimonitor (Docker)
+ ├── Prometheus ── scrape ──► node_exporter on each machine, Home Assistant
+ │       │        ── /probe ──► blackbox_exporter ──► HTTP · HTTPS · TCP · DNS
+ │       └── rules ──► Alertmanager ──► local webhook ──► Home Assistant ──► phones
+ └── Grafana (read-only) ◄── queries to Prometheus
+
+Maintenance
+ ├── 03:00 daily     unattended-upgrades + staggered reboot
+ ├── Monday 02:30    familia-docker-update (backup → update → check → roll back)
+ └── Saturday 03:00  pidata copies every machine
+</pre>
+<p><strong>What works well</strong></p>
+<ul class="default">
+	<li>One look at the map tells me if something is wrong, on which machine and in which service.</li>
+	<li>Alerts are few and always actionable: when the phone rings, there is something to do.</li>
+	<li>No new component opens a port: Alertmanager and blackbox only exist on Docker's internal network, and the collectors write files.</li>
+	<li>Updates no longer scare me: they are simulated, checked and reversible.</li>
+	<li>The monitoring itself is tested: the dashboard generator, the collector and the updater have automated <code>pytest</code> tests.</li>
+</ul>
+<p><strong>Honest limitations</strong></p>
+<ul class="default">
+	<li><strong>A single point of failure.</strong> If pimonitor goes down, there is no monitoring; and if Home Assistant goes down, nobody tells me. A fix would be a second, very simple watcher that checks only those two.</li>
+	<li><strong><code>latest</code> images.</strong> Rollback reduces the risk but does not remove it: an incompatible change can pass the health check and fail later.</li>
+	<li><strong>Health checks are only as good as you write them.</strong> A page that answers 200 does not prove the database is fine.</li>
+	<li><strong>The backups are at home.</strong> They protect against a broken disk, not against theft or fire.</li>
+</ul>
+<h3>Next steps</h3>
+<ul class="default">
+	<li>A second watcher, independent from pimonitor, for the two critical machines.</li>
+	<li>An encrypted off-site copy of the most important data.</li>
+	<li>More useful alerts: free disk space, backup failures and probed services that stop answering.</li>
+</ul>
+<p>What I take away most is that monitoring is not about pretty graphs. It is about deciding what must wake you up, what can wait until Monday and what should fix itself,
+and building it so that each piece can fail without dragging the others down.</p>
+							</section>
+						</div>
+					<!-- /Content -->
+				</div>
+			</div>
+		</div>
+	<!-- Main -->
+
+	<!-- Footer -->
+		<div id="footer">
+			<div class="container">
+				<div class="row">
+					<div class="3u">
+						<section>
+							<ul class="style1">
+<li><img src="../../images/pics05.jpg" width="78" height="78" alt="">
+	<p>KDE Project</p>
+	<a href="https://www.kde.org/">kde.org</a>
+	<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+</li>
+							</ul>
+						</section>
+					</div>
+					<div class="3u">
+						<section>
+							<ul class="style1">
+<li class="first"><img src="../../images/debian.jpg" width="78" height="78" alt="">
+	<p>Debian</p>
+	<a href="https://www.debian.org/index.es.html">debian</a>
+	<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+</li>
+							</ul>
+						</section>
+					</div>
+					<div class="6u">
+						<section>
+							<header>
+<h2>Contact Information</h2>
+							</header>
+							<p>mahdsip@gmail.com</p>
+							<ul class="default">
+<li><a href="https://github.com/mahdsip">Github Profile</a></li>
+<li><a href="https://www.swe.siemens.com/spain/web/es/healthcare/med_innova/Pages/amivital.aspx">AmiVital Project</a></li>
+<li><a href="http://www.oasis-project.eu/">OASIS Project</a></li>
+<li><a href="http://www.fiware.org/">Fiware Project</a></li>
+							</ul>
+						</section>
+					</div>
+				</div>
+			</div>
+		</div>
+	<!-- Footer -->
+
+	<!-- Copyright -->
+		<div id="copyright">
+			<div class="container">
+				Design: <a href="http://templated.co">TEMPLATED</a> Images: <a href="http://unsplash.com">Unsplash</a> (<a href="http://unsplash.com/cc0">CC0</a>)
+			</div>
+		</div>
+		<!-- Global site tag (gtag.js) - Google Analytics -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=UA-134684500-1"></script>
+		<script>
+		  window.dataLayer = window.dataLayer || [];
+		  function gtag(){dataLayer.push(arguments);}
+		  gtag('js', new Date());
+
+		  gtag('config', 'UA-134684500-1');
+		</script>
+
+	</body>
+</html>
