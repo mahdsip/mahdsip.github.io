@@ -194,7 +194,36 @@
 									<tr><td><code>hivemind-core</code></td><td>HiveMind, para acceder al asistente de forma remota desde otros dispositivos de la red local.</td></tr>
 									<tr><td><code>open-webui</code></td><td>Una interfaz web de chat para hablar con familIA escribiendo, desde la red local.</td></tr>
 								</table>
-								<!-- TODO: plugins de OVOS instalados (palabra de activación, STT, TTS, skills). Listarlos con: ~/.venvs/ovos/bin/pip list | grep -i ovos -->
+								<h3>Los plugins y habilidades instalados</h3>
+								<p>En OVOS casi todo es un <strong>plugin</strong>: un paquete de Python que se instala con <code>pip</code> y que sustituye una pieza de la cadena sin tocar el resto. Esto es lo que hay instalado en el entorno virtual del asistente, agrupado por tarea.
+Que un plugin esté instalado no significa que esté activo: la configuración decide cuál usa cada paso.</p>
+								<table class="data-table">
+									<tr><th>Tarea</th><th>Plugins instalados</th></tr>
+									<tr><td><strong>Palabra de activación</strong></td><td><code>ovos-ww-plugin-openwakeword</code>, <code>ovos_ww_plugin_precise_onnx</code>, <code>ovos_ww_plugin_vosk</code></td></tr>
+									<tr><td><strong>Detección de voz (VAD)</strong></td><td>Silero, WebRTC y un detector por ruido, para saber cuándo has empezado y terminado de hablar.</td></tr>
+									<tr><td><strong>Micrófono</strong></td><td>ALSA y <code>sounddevice</code></td></tr>
+									<tr><td><strong>Reconocimiento de voz (STT)</strong></td><td><code>ovos-stt-plugin-vosk</code> (sin conexión) y <code>ovos_stt_plugin_server</code> (un servidor de STT)</td></tr>
+									<tr><td><strong>Síntesis de voz (TTS)</strong></td><td><code>ovos_tts_plugin_piper</code> (con <code>phoonnx</code>), AhoTTS, Amazon Polly y un servidor de TTS</td></tr>
+									<tr><td><strong>Audio</strong></td><td>Reproductor basado en <code>mpv</code> y un reproductor simple</td></tr>
+									<tr><td><strong>Comprensión de órdenes</strong></td><td>Los motores de intenciones Adapt y Padatious (con Padacioso), un clasificador <code>m2v</code>, la consulta común (<em>common query</em>) y OCP para la reproducción de medios</td></tr>
+									<tr><td><strong>Modelos de lenguaje</strong></td><td><code>ovos_persona</code> y <code>ovos_openai_plugin</code>, que es lo que permite hablar con familIA por su API compatible con OpenAI</td></tr>
+									<tr><td><strong>Solucionadores de preguntas</strong></td><td>Wikipedia, Wolfram Alpha, BM25 y un solucionador de sí/no</td></tr>
+									<tr><td><strong>Capa de hardware (PHAL)</strong></td><td>Plugins de ALSA, geolocalización por IP, NetworkManager, sistema y gestor de fondos de pantalla</td></tr>
+									<tr><td><strong>Medios</strong></td><td>Chromecast y Spotify, y para OCP: ficheros locales, listas m3u, noticias, RSS y YouTube</td></tr>
+								</table>
+								<p>Y las habilidades (<em>skills</em>), que son las que hacen cosas concretas:</p>
+								<table class="data-table">
+									<tr><th>Categoría</th><th>Habilidades</th></tr>
+									<tr><td><strong>Casa</strong></td><td><code>skill-homeassistant</code> y <code>ovos-skill-plex</code></td></tr>
+									<tr><td><strong>Información</strong></td><td>El tiempo, fecha y hora, Wikipedia, DuckDuckGo, WolframAlpha, wikiHow, noticias y la dirección IP</td></tr>
+									<tr><td><strong>Música y radio</strong></td><td>YouTube Music, radios por internet (<code>pyradios</code>), SomaFM, Q104 y música local</td></tr>
+									<tr><td><strong>Organización</strong></td><td>Alarmas y temporizadores, dictado y grabación de audio</td></tr>
+									<tr><td><strong>Sistema</strong></td><td>Volumen, diagnóstico, test de velocidad, "siesta" (silenciar al asistente) y arranque terminado</td></tr>
+									<tr><td><strong>Entretenimiento y utilidades</strong></td><td>Chistes, un generador de números aleatorios, deletrear, contar y repetir lo que dices</td></tr>
+									<tr><td><strong>Conversación</strong></td><td>Una habilidad personal y la de respaldo cuando nada entiende la orden</td></tr>
+								</table>
+								<p>Si las dos están activas, hay dos caminos para lo mismo. Con <code>skill-homeassistant</code> la orden "apaga la luz" la resuelve OVOS directamente con sus propias reglas de intención. Con las herramientas MCP la resuelve un modelo de lenguaje a través de familIA, con la lista permitida y la confirmación hablada.
+Las reglas de intención son más rápidas y predecibles; el modelo entiende mejor las frases libres.</p>
 								<h3>Las herramientas de la casa (MCP)</h3>
 								<p>Un asistente que solo contesta con lo que sabe es limitado. Para que consulte y controle la casa en directo, familIA usa <strong>MCP</strong> (<em>Model Context Protocol</em>), el estándar abierto que define cómo un modelo descubre y usa herramientas.
 								Las herramientas viven en <a href="https://github.com/mahdsip/home-mcp">home-mcp</a>, un servidor MCP propio que corre en otra Raspberry Pi y tiene seis módulos. Cada módulo solo se activa si está configurado:</p>
