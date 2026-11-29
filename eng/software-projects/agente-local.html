@@ -1,0 +1,437 @@
+<!DOCTYPE HTML>
+<!--
+	Monochromed by TEMPLATED
+    templated.co @templatedco
+    Released for free under the Creative Commons Attribution 3.0 license (templated.co/license)
+-->
+<html>
+	<head>
+		<title>A local LLM agent on a mini PC - Miguel Angel Huerta's Blog</title>
+		<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+		<meta name="description" content="How I built an AI agent that runs entirely on a BMAX B9 mini PC without a GPU: local models with Ollama, Strands Agents, RAG with Qdrant, homelab administration over SSH and MCP, and VSCodium with Roo Code as a replacement for a paid IDE." />
+		<meta name="keywords" content="local LLM, Ollama, Strands Agents, Qdrant, RAG, MCP, Roo Code, VSCodium, homelab, Raspberry Pi" />
+		<link href='http://fonts.googleapis.com/css?family=Oxygen:400,300,700' rel='stylesheet' type='text/css'>
+		<!--[if lte IE 8]><script src="../../js/html5shiv.js"></script><![endif]-->
+        <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+		<script src="../../js/skel.min.js"></script>
+		<script src="../../js/skel-panels.min.js"></script>
+		<script src="../../js/init-subfolder2.js"></script>
+		<noscript>
+			<link rel="stylesheet" href="../../css/skel-noscript.css" />
+			<link rel="stylesheet" href="../../css/style.css" />
+		</noscript>
+		<!--[if lte IE 8]><link rel="stylesheet" href="../../css/ie/v8.css" /><![endif]-->
+		<!--[if lte IE 9]><link rel="stylesheet" href="../../css/ie/v9.css" /><![endif]-->
+		<style>
+			.data-table {
+				width: 100%;
+				border-collapse: collapse;
+				margin-bottom: 2em;
+				font-size: 0.9em;
+			}
+			.data-table th {
+				background: #131313;
+				color: #fff;
+				padding: 0.6em 1em;
+				text-align: left;
+			}
+			.data-table td {
+				padding: 0.6em 1em;
+				border-bottom: 1px solid #e0e0e0;
+				vertical-align: top;
+			}
+			.data-table tr:nth-child(even) td {
+				background: #f7f7f7;
+			}
+			pre.diagram {
+				background: #f4f4f4;
+				border-left: 4px solid #131313;
+				padding: 1em 1.2em;
+				margin: 1.5em 0;
+				overflow-x: auto;
+				font-family: monospace;
+				font-size: 0.85em;
+				line-height: 1.5em;
+				white-space: pre;
+			}
+			code {
+				font-family: monospace;
+				background: #f4f4f4;
+				padding: 0 0.3em;
+			}
+			blockquote {
+				border-left: 4px solid #131313;
+				margin: 1.5em 0;
+				padding: 0.5em 1.5em;
+				color: #555;
+				font-style: italic;
+			}
+		</style>
+	</head>
+	<body>
+
+	<!-- Header -->
+		<div id="header">
+			<div class="container">
+
+				<!-- Logo -->
+					<div id="logo">
+						<h1><a href="../index.html">Miguel Angel Huerta's Blog</a></h1>
+						<span>Design by TEMPLATED</span>
+						<span><a href="../../software-projects/agente-local.html">Español</a></span>
+					</div>
+
+				<!-- Nav -->
+					<nav id="nav">
+						<ul>
+							<li><a href="../index.html">Homepage</a></li>
+							<li><a href="../hardware-projects/index.html">Hardware Projects</a></li>
+							<li class="active"><a href="index.html">Software Projects</a></li>
+							<li><a href="../ai-data/index.html">AI & Data</a></li>
+							<li><a href="../vida/index.html">Life</a></li>
+						</ul>
+					</nav>
+
+			</div>
+		</div>
+	<!-- Header -->
+
+	<!-- Main -->
+		<div id="main">
+			<div class="container">
+				<div class="row">
+
+					<!-- Sidebar -->
+						<div id="sidebar" class="4u">
+							<section>
+								<header>
+									<h2>Links</h2>
+									<span class="byline">Software used in the project</span>
+								</header>
+								<ul class="default">
+									<li><a href="index.html">Back to Software Projects</a></li>
+									<li><a href="https://github.com/mahdsip/llm">Project repository</a></li>
+									<li><a href="https://ollama.com/">Ollama</a></li>
+									<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+									<li><a href="https://strandsagents.com/">Strands Agents</a></li>
+									<li><a href="https://qdrant.tech/">Qdrant</a></li>
+									<li><a href="https://modelcontextprotocol.io/">Model Context Protocol</a></li>
+									<li><a href="https://vscodium.com/">VSCodium</a></li>
+									<li><a href="https://roocode.com/">Roo Code</a></li>
+									<li><a href="home-assistant.html">Home Assistant</a></li>
+									<li><a href="nextcloud.html">Nextcloud</a></li>
+								</ul>
+							</section>
+						</div>
+					<!-- Sidebar -->
+
+					<!-- Content -->
+						<div id="content" class="8u skel-cell-important">
+							<section>
+								<header>
+									<h2>A local AI agent on a mini PC</h2>
+									<span class="byline">How I built my own assistant with local models on a BMAX B9, the alternatives I tried, and how it turned out</span>
+								</header>
+
+								<figure style="margin: 0 0 1.5em 0;">
+									<img src="../../images/agente-local.jpg" alt="Word cloud of code tokens such as fn, id, api, use and write" style="width:100%; height:auto;" />
+									<figcaption style="font-size:0.85em; color:#888; margin-top:0.4em; font-style:italic;">A language model doesn't see words but tokens: fragments such as <code>fn</code>, <code>id</code>, <code>api</code> or <code>use</code>, the raw material a coding agent works with.</figcaption>
+								</figure>
+
+								<p>Over a few months I built, layer by layer, an <strong>artificial intelligence agent that runs entirely at home</strong>.
+								It runs on a mini PC without a graphics card, uses open language models and manages the Raspberry Pis in my homelab.
+								In this post I explain why I did it, which parts it is made of, which alternatives I considered for each one and how it turned out.
+								It is also meant as an introduction to the ideas behind it: local models, quantization, agent loops, RAG and MCP.</p>
+
+								<h3>Why a local agent</h3>
+
+								<p>Commercial coding assistants work very well, but they have three drawbacks for my use case:</p>
+								<ul class="default">
+									<li><strong>Privacy.</strong> My notes, my homelab configuration and my personal documents should not leave my home.
+									With a cloud model, every question travels to someone else's server together with its context.</li>
+									<li><strong>Cost and lock-in.</strong> The best assistants are paid by subscription or by usage.
+									I wanted something that keeps working even if the licences change or the service disappears.</li>
+									<li><strong>Learning.</strong> Building it yourself is the best way to understand how an agent works inside.</li>
+								</ul>
+								<p>There is also a practical goal: I have about ten Raspberry Pis at home (Home Assistant, Nextcloud, Pi-hole, monitoring,
+								photos, a voice assistant...) and I wanted an assistant that could query and manage them without me logging into each one.</p>
+
+								<h3>The hardware: a mini PC without a GPU</h3>
+
+								<p>Everything runs on a <strong>BMAX B9</strong>, a mini PC with KDE Neon:</p>
+								<ul class="default">
+									<li><strong>Intel Core i9-12900HK</strong> processor: 6 performance cores and 8 efficiency cores, 20 threads.</li>
+									<li><strong>32 GB of RAM</strong>.</li>
+									<li><strong>Intel Iris Xe</strong> integrated graphics, no dedicated GPU.</li>
+								</ul>
+								<p>This shapes the whole design. A language model is essentially a huge file of numbers (the <em>weights</em>).
+								To generate each word, a large part of those weights has to be read from memory. Without a GPU, the bottleneck is
+								<strong>RAM speed</strong> and <strong>free RAM</strong>: the whole model has to fit in memory
+								alongside the operating system and every other program.</p>
+								<p>Two ideas help fit large models on a machine like this:</p>
+								<ul class="default">
+									<li><strong>Quantization.</strong> Instead of storing each weight in 16 bits, it is stored in about 4 bits (formats such as <code>Q4_K_M</code>).
+									The model becomes almost four times smaller and loses very little quality. A 14-billion-parameter model shrinks to about 9 GB.</li>
+									<li><strong>MoE (Mixture of Experts) models.</strong> The model has many parameters, but only uses part of them for each word.
+									A "30B-A3B" model has 30 billion parameters and uses about 3 billion per word.
+									It needs the RAM of a big model but generates text at the speed of a small one. On a CPU it is the best option.</li>
+								</ul>
+
+								<h3>How the project evolved</h3>
+
+								<p>The project did not appear all at once. It went through four stages, and each one fixed something in the previous one.</p>
+
+								<h4>Stage 1: a question-answering system with Docker</h4>
+								<p>The first version was a <strong>RAG</strong> system (<em>Retrieval-Augmented Generation</em>).
+								The idea behind RAG is simple: before answering, the system searches your documents for the relevant fragments and passes them to the model as context.
+								That way the model answers with information that was not in its training data.</p>
+								<p>It was built from several Docker containers:</p>
+								<ul class="default">
+									<li><strong>OpenWebUI</strong> as the web chat interface.</li>
+									<li>A service with <strong>LangChain</strong> and the <code>llama3.1:8b</code> model that decided whether to search the documents.</li>
+									<li>A <strong>FastAPI</strong> microservice with LlamaIndex that searched a <strong>Qdrant</strong> vector database.</li>
+								</ul>
+								<p>It worked, but it was too much infrastructure for personal use: three services to start, two language models doing similar work
+								and an internal network between containers. It could also only answer questions; it couldn't <em>do</em> anything.</p>
+
+								<h4>Stage 2: myagent, an agent in the terminal</h4>
+								<p>The redesign turned the system into <strong>myagent</strong>, a terminal program written in Python.
+								The key difference between a chatbot and an <strong>agent</strong> is that an agent can use <em>tools</em>:
+								run commands, read and write files or search documents.
+								It works with a loop called <strong>ReAct</strong> (<em>Reason + Act</em>): the model reasons, decides which tool to use,
+								gets the result, reasons again and repeats until it has the answer.</p>
+								<p>In this stage the agent got its basic tools (<code>bash_exec</code>, <code>file_read</code>, <code>file_write</code>,
+								<code>list_dir</code> and <code>rag_search</code>) and a <strong>safe mode</strong>, on by default,
+								that asks for confirmation before running each command.</p>
+
+								<h4>Stage 3: managing the homelab</h4>
+								<p>Next I taught it to talk to the Raspberry Pis over SSH and to use <strong>MCP</strong> servers. I explain this in detail below.</p>
+
+								<h4>Stage 4: an IDE with local models</h4>
+								<p>Finally, I wanted to work in the editor the same way as with a commercial assistant, but with my own models.
+								That is where VSCodium and Roo Code came in.</p>
+
+								<h3>The modules and the alternatives I considered</h3>
+
+								<h4>1. Inference engine: Ollama</h4>
+								<p>The inference engine is the program that loads the model and generates text. It exposes an HTTP API that the agent and the editor connect to.</p>
+								<table class="data-table">
+									<tr><th>Option</th><th>Pros</th><th>Cons</th></tr>
+									<tr><td><strong>Ollama</strong> (chosen)</td><td>Downloads models with one command, manages memory on its own, has its own API plus an OpenAI-compatible one.</td><td>Less fine-grained control. Its default context is very small.</td></tr>
+									<tr><td>llama.cpp (<code>llama-server</code>)</td><td>The engine Ollama is built on. Lets you tune threads, context, cache and GPU backend (Vulkan, SYCL).</td><td>More manual work: downloading GGUF files, choosing parameters, creating the service.</td></tr>
+								</table>
+								<p>At first I considered <code>llama-server</code> to squeeze out more performance, but Ollama does the same job and I already had it running.
+								Switching would only make sense to use the Iris Xe through Vulkan.</p>
+								<blockquote>Lesson learned: Ollama starts models with a context window of a few thousand tokens.
+								An agent sends its instructions, tools and files on every turn, and at that size the text is silently truncated.
+								The agent starts to "forget" things. The fix is a <code>Modelfile</code> with <code>PARAMETER num_ctx 32768</code>.</blockquote>
+
+								<h4>2. Language models</h4>
+								<p>I tried several open models. What matters most for an agent is that it can <strong>call tools</strong> reliably,
+								even more than its general knowledge.</p>
+								<table class="data-table">
+									<tr><th>Model</th><th>Type</th><th>What I use it for</th></tr>
+									<tr><td><code>gpt-oss:20b</code></td><td>MoE, ~13 GB</td><td>Main model in the editor. Fast on CPU and good with tools.</td></tr>
+									<tr><td><code>qwen2.5-coder:14b</code></td><td>Dense, ~9 GB</td><td>Code and scripts. Default model in myagent.</td></tr>
+									<tr><td><code>glm4:9b</code></td><td>Dense, ~5.5 GB</td><td>General use when free memory is low.</td></tr>
+									<tr><td><code>deepseek-r1:32b</code></td><td>Dense, ~19 GB</td><td>Long reasoning. Too slow on CPU and not designed for tool use.</td></tr>
+									<tr><td>Qwen3-Coder-30B-A3B</td><td>MoE, ~19 GB</td><td>Candidate for code when there is plenty of free RAM. Not tested yet.</td></tr>
+								</table>
+								<p>For embeddings (the vectors that represent the meaning of a text) I use <code>nomic-embed-text</code>, also on Ollama.
+								I considered <code>all-MiniLM-L6-v2</code> with sentence-transformers, but preferred to keep every model in the same engine.</p>
+
+								<h4>3. The agent loop: Strands Agents</h4>
+								<p>The agent framework is the part that implements the ReAct loop: it sends the message to the model, interprets the tool call,
+								runs it and returns the result.</p>
+								<table class="data-table">
+									<tr><th>Framework</th><th>My take</th></tr>
+									<tr><td><strong>Strands Agents</strong> (chosen)</td><td>Native Ollama support, a tool is declared with the <code>@tool</code> decorator, few dependencies, Apache-2.0 licence.</td></tr>
+									<tr><td>LangChain / LangGraph</td><td>Very powerful, but verbose for a single agent. I used it in the first version.</td></tr>
+									<tr><td>LlamaIndex Workflows</td><td>Well integrated with RAG, but more complex to set up.</td></tr>
+									<tr><td>CrewAI and AutoGen</td><td>Designed for teams of several agents. Too much for my case.</td></tr>
+									<tr><td>DSPy</td><td>Meant for optimizing prompts, not for orchestrating agents.</td></tr>
+								</table>
+								<p>I also evaluated <strong>Open Interpreter</strong>, a ready-made terminal agent, both its official Rust version and a fork of the old Python version.
+								It had known problems with Ollama tool calls and did not share myagent's context or RAG.
+								Extending myagent with a few tools was simpler and easier to maintain.</p>
+
+								<h4>4. RAG: Qdrant</h4>
+								<p>A vector database stores the embeddings of document fragments and finds the ones closest to a question.</p>
+								<table class="data-table">
+									<tr><th>Option</th><th>Incremental updates</th><th>Server</th><th>Comment</th></tr>
+									<tr><td><strong>Qdrant</strong> (chosen)</td><td>Yes</td><td>Yes (Docker)</td><td>Only reindexes what changes. Metadata filtering.</td></tr>
+									<tr><td>FAISS</td><td>No</td><td>No</td><td>Very fast, but the whole index must be rebuilt when a document changes.</td></tr>
+									<tr><td>LanceDB</td><td>Yes</td><td>No</td><td>The best alternative if you don't want to run a server.</td></tr>
+									<tr><td>ChromaDB</td><td>Yes</td><td>Optional</td><td>Very easy for prototypes.</td></tr>
+									<tr><td>pgvector</td><td>Yes</td><td>Yes (PostgreSQL)</td><td>Interesting if you already run PostgreSQL.</td></tr>
+									<tr><td>Milvus</td><td>Yes</td><td>Yes (heavy)</td><td>Built for large-scale production.</td></tr>
+								</table>
+								<p>My notes change often, so incremental updates decided the choice.
+								The agent keeps a SHA-256 fingerprint of each file and, on each ingestion, only processes new or modified ones.</p>
+								<p>Another decision was to <strong>remove the HTTP microservice</strong> from the first version.
+								Exposing RAG as an API makes sense when several applications share the index, but for a single terminal agent
+								it only added latency, another container and a second model. Now the agent uses Qdrant directly as a library.</p>
+
+								<h4>5. The homelab: SSH, MCP and secrets</h4>
+								<p>This was the most interesting part, because it mixes AI with security. An agent that can run commands on your servers
+								has to be kept on a very short leash.</p>
+								<ul class="default">
+									<li><strong>Two separate SSH keys.</strong> An admin key to log into the Raspberry Pis,
+									and a different, heavily restricted one for the MCP server. They are never reused.</li>
+									<li><strong>MCP over SSH.</strong> The <em>Model Context Protocol</em> is an open standard that lets agents use external tools.
+									In my setup, the MCP server runs on a Raspberry Pi and the agent launches it over SSH with <code>stdio</code> transport.
+									The MCP key has a <em>forced command</em> in <code>authorized_keys</code> (<code>restrict,command="..."</code>):
+									it can only start the MCP server, not open a shell.</li>
+									<li><strong>Private configuration outside git.</strong> The public repository only contains <code>*.example</code> templates
+									with sample values and <code>*.local</code> names. The real inventory, key paths and tokens live in a private directory
+									with <code>700</code> permissions, outside any repository, and are included in the homelab backup. Private keys are not.</li>
+									<li><strong>Secret scanner.</strong> A <code>pre-commit</code> hook blocks commits containing passwords, keys or IP addresses,
+									and another command scans the whole git history.</li>
+									<li><strong>doctor.</strong> A command that checks Ollama, keys, inventory, MCP, permissions, the hook and the backup,
+									and explains how to fix each failure.</li>
+									<li><strong>Host discovery.</strong> The agent can look for SSH hosts on the local network and add them to the inventory.</li>
+								</ul>
+								<blockquote>Lesson learned: it pays to make each SSH alias match the machine's network name.
+								I had a Raspberry Pi with a short alias that differed from its <code>.local</code> name and it ended up causing confusion; I renamed it across the whole project.</blockquote>
+
+								<h4>6. The editor: VSCodium with Roo Code</h4>
+								<p>For day-to-day coding I wanted something similar to commercial agent IDEs: a chat that reads the project,
+								proposes changes, edits files and runs commands with my approval. Most of those IDEs don't let you plug in your own models,
+								so I looked for open alternatives.</p>
+								<table class="data-table">
+									<tr><th>Part</th><th>Alternatives</th><th>Choice and reason</th></tr>
+									<tr><td>Editor</td><td>VS Code, VSCodium</td><td><strong>VSCodium</strong>: the same VS Code source under the MIT licence, without telemetry.</td></tr>
+									<tr><td>Agent extension</td><td>Roo Code, Cline, Continue</td><td><strong>Roo Code</strong>: edits files, runs commands with approval, supports MCP, per-project rules and custom modes.</td></tr>
+									<tr><td>Terminal agent</td><td>OpenCode, Aider</td><td>Kept as an option for working without an editor.</td></tr>
+									<tr><td>Installation</td><td>Flatpak, Snap, <code>.deb</code> package</td><td><strong>.deb</strong> from the official repository. See below.</td></tr>
+								</table>
+								<p>The choice of package format is trickier than it looks. <strong>Flatpak</strong> puts the application in a <em>sandbox</em>,
+								which sounds good, but an agent needs to run the real system's <code>git</code>, <code>python</code>, <code>ssh</code> or <code>terraform</code>.
+								Inside the sandbox those tools are missing or different, and the usual way out
+								(<code>flatpak-spawn --host</code>) cancels the isolation. For an agent that already asks for approval before each command,
+								the native package is more practical.</p>
+								<p>The rules that guide the agent (language, privacy conventions, which commands it must confirm) live in a Markdown file
+								in <code>~/.roo/rules/</code>, which Roo Code applies to every project.</p>
+
+								<h3>The end result</h3>
+
+								<p>This is the complete architecture:</p>
+<pre class="diagram">
+BMAX B9 (i9-12900HK, 32 GB, no GPU)
+│
+├── Ollama  (localhost:11434)
+│     ├── gpt-oss:20b, qwen2.5-coder:14b (32k), glm4:9b ...
+│     └── nomic-embed-text  (embeddings)
+│
+├── VSCodium + Roo Code ──────────► Ollama
+│
+└── myagent (terminal)
+      └── Strands Agents  (ReAct loop)
+            ├── bash_exec, file_read, file_write, list_dir  (with confirmation)
+            ├── rag_search ──────────► Qdrant (Docker, optional)
+            ├── SSH (admin key) ─────► homelab Raspberry Pis (*.local)
+            └── MCP (restricted key, SSH stdio) ──► mcpserver.local
+
+Private configuration: outside git, 700 permissions, backed up
+</pre>
+
+								<p><strong>What works well</strong></p>
+								<ul class="default">
+									<li>Everything is local. No document or question leaves home, and there are no licences to pay.</li>
+									<li>For focused tasks (a script, a config file, explaining code, querying a Raspberry Pi) local models are useful.</li>
+									<li>The security design (separate keys, forced command, secrets outside git, command confirmation) lets me sleep at night.</li>
+								</ul>
+
+								<p><strong>Honest limitations</strong></p>
+								<ul class="default">
+									<li><strong>Speed.</strong> On a CPU, the slowest part is processing the initial context, because the agent sends a lot of instructions on every turn.
+									The first answer can take tens of seconds.</li>
+									<li><strong>Quality.</strong> A quantized 14B or 20B model is clearly behind large commercial models
+									on long tasks spanning many files.</li>
+									<li><strong>Memory.</strong> With 32 GB you have to watch what else is open. A 19 GB model only fits comfortably
+									if the desktop and the browser don't eat the rest.</li>
+								</ul>
+								<blockquote>A curiosity along the way: the agent's scripts failed to connect over SSH even though everything worked from my terminal.
+								The desktop pointed <code>SSH_AUTH_SOCK</code> at an SSH agent that wasn't running, while the keys were loaded in a different one (gcr's).
+								If a program without a terminal can't use your keys, check which socket that variable points to.</blockquote>
+
+								<h3>Next steps</h3>
+								<ul class="default">
+									<li>Try Qwen3-Coder-30B-A3B now that there is free memory.</li>
+									<li>Measure whether llama.cpp's Vulkan backend speeds up context processing on the Iris Xe.</li>
+									<li>Add more homelab MCP tools, for example to query Home Assistant and the monitoring stack.</li>
+								</ul>
+								<p>The best part of the project has been understanding every piece. An agent isn't magic: it's a language model inside a loop,
+								with a few well-chosen tools and, above all, good limits.</p>
+							</section>
+						</div>
+					<!-- /Content -->
+
+				</div>
+			</div>
+		</div>
+	<!-- Main -->
+
+	<!-- Footer -->
+		<div id="footer">
+			<div class="container">
+				<div class="row">
+					<div class="3u">
+						<section>
+							<ul class="style1">
+								<li><img src="../../images/pics05.jpg" width="78" height="78" alt="">
+									<p>Proyecto KDE </p>
+									<a href="https://www.kde.org/">kde.org</a>
+									<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+								</li>
+							</ul>
+						</section>
+					</div>
+					<div class="3u">
+						<section>
+							<ul class="style1">
+								<li class="first"><img src="../../images/debian.jpg" width="78" height="78" alt="">
+									<p>Debian</p>
+									<a href="https://www.debian.org/index.es.html">debian</a>
+									<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+								</li>
+							</ul>
+						</section>
+					</div>
+					<div class="6u">
+						<section>
+							<header>
+								<h2>Contact information</h2>
+							</header>
+							<p>mahdsip@gmail.com</p>
+							<ul class="default">
+								<li><a href="https://github.com/mahdsip">GitHub profile</a></li>
+								<li><a href="https://www.swe.siemens.com/spain/web/es/healthcare/med_innova/Pages/amivital.aspx">AmiVital project</a></li>
+								<li><a href="http://www.oasis-project.eu/">OASIS project</a></li>
+								<li><a href="http://www.fiware.org/">Fiware project</a></li>
+							</ul>
+						</section>
+					</div>
+				</div>
+			</div>
+		</div>
+	<!-- Footer -->
+
+	<!-- Copyright -->
+		<div id="copyright">
+			<div class="container">
+				Design: <a href="http://templated.co">TEMPLATED</a> Images: <a href="http://unsplash.com">Unsplash</a> (<a href="http://unsplash.com/cc0">CC0</a>)
+			</div>
+		</div>
+		<!-- Global site tag (gtag.js) - Google Analytics -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=UA-134684500-1"></script>
+		<script>
+		  window.dataLayer = window.dataLayer || [];
+		  function gtag(){dataLayer.push(arguments);}
+		  gtag('js', new Date());
+
+		  gtag('config', 'UA-134684500-1');
+		</script>
+
+	</body>
+</html>
