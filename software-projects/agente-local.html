@@ -8,8 +8,8 @@
 	<head>
 		<title>Agente LLM local en un mini PC - Blog de Miguel Angel Huerta</title>
 		<meta http-equiv="content-type" content="text/html; charset=utf-8" />
-		<meta name="description" content="Cómo monté un agente de IA que corre entero en un mini PC BMAX B9 sin GPU: modelos locales con Ollama, Strands Agents, RAG con Qdrant, administración del homelab por SSH y MCP, y VSCodium con Roo Code como sustituto de un IDE de pago." />
-		<meta name="keywords" content="LLM local, Ollama, Strands Agents, Qdrant, RAG, MCP, Roo Code, VSCodium, homelab, Raspberry Pi" />
+		<meta name="description" content="Cómo monté un agente de IA que corre entero en un mini PC BMAX B9 sin GPU: modelos locales con Ollama, Strands Agents, RAG con Qdrant, administración del homelab por SSH y MCP, la Iris Xe acelerada con Vulkan y VSCodium con Kilo Code como sustituto de un IDE de pago." />
+		<meta name="keywords" content="LLM local, Ollama, Strands Agents, Qdrant, RAG, MCP, Kilo Code, VSCodium, Vulkan, homelab, Raspberry Pi" />
 		<link href='http://fonts.googleapis.com/css?family=Oxygen:400,300,700' rel='stylesheet' type='text/css'>
 		<!--[if lte IE 8]><script src="../js/html5shiv.js"></script><![endif]-->
         <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
@@ -117,7 +117,8 @@
 									<li><a href="https://qdrant.tech/">Qdrant</a></li>
 									<li><a href="https://modelcontextprotocol.io/">Model Context Protocol</a></li>
 									<li><a href="https://vscodium.com/">VSCodium</a></li>
-									<li><a href="https://roocode.com/">Roo Code</a></li>
+									<li><a href="https://kilo.ai/">Kilo Code</a></li>
+									<li><a href="https://docs.ollama.com/gpu">Ollama y Vulkan</a></li>
 									<li><a href="home-assistant.html">Home Assistant</a></li>
 									<li><a href="nextcloud.html">Nextcloud</a></li>
 								</ul>
@@ -209,7 +210,8 @@
 
 								<h4>Etapa 4: un IDE con modelos locales</h4>
 								<p>Por último, quería trabajar en el editor igual que con un asistente comercial, pero con mis modelos.
-								Ahí entraron VSCodium y Roo Code.</p>
+								Ahí entraron VSCodium y Kilo Code. Por el camino descubrí que la gráfica integrada del mini PC,
+								que nadie estaba usando, podía multiplicar por cuatro la velocidad del agente.</p>
 
 								<h3>Los módulos y las alternativas que barajé</h3>
 
@@ -217,21 +219,70 @@
 								<p>El motor de inferencia es el programa que carga el modelo y genera el texto. Expone una API HTTP a la que se conectan el agente y el editor.</p>
 								<table class="data-table">
 									<tr><th>Opción</th><th>Ventajas</th><th>Inconvenientes</th></tr>
-									<tr><td><strong>Ollama</strong> (elegido)</td><td>Descarga modelos con un comando, gestiona la memoria sola, tiene API propia y compatible con OpenAI.</td><td>Menos control fino. Su contexto por defecto es muy pequeño.</td></tr>
+									<tr><td><strong>Ollama oficial</strong> (elegido)</td><td>Descarga modelos con un comando, gestiona la memoria sola, tiene API propia y compatible con OpenAI. Incluye el backend de Vulkan.</td><td>Menos control fino. Su contexto por defecto es muy pequeño.</td></tr>
+									<tr><td>Ollama en snap</td><td>Se instala desde la tienda de Ubuntu y se actualiza solo.</td><td>Lo empaqueta la comunidad, va por detrás de la versión oficial y su sandbox no incluye Vulkan. Era el que tenía al principio.</td></tr>
 									<tr><td>llama.cpp (<code>llama-server</code>)</td><td>Es el motor sobre el que se apoya Ollama. Permite ajustar hilos, contexto, caché y backend de GPU (Vulkan, SYCL).</td><td>Más trabajo manual: descargar los ficheros GGUF, elegir parámetros, crear el servicio.</td></tr>
 								</table>
 								<p>Al principio pensé en usar <code>llama-server</code> para exprimir el rendimiento, pero Ollama hace el mismo trabajo y ya lo tenía funcionando.
-								Solo tendría sentido cambiar si quisiera aprovechar la Iris Xe con Vulkan.</p>
+								Al final llama.cpp me sirvió para otra cosa: comprobar si la gráfica integrada podía ayudar. Lo cuento en el siguiente apartado.</p>
 								<blockquote>Lección aprendida: Ollama arranca los modelos con una ventana de contexto de pocos miles de tokens.
 								Un agente manda en cada turno las instrucciones, las herramientas y los ficheros, y con ese tamaño el texto se trunca sin avisar.
 								El agente empieza a "olvidar" cosas. La solución es un <code>Modelfile</code> con <code>PARAMETER num_ctx 32768</code>.</blockquote>
 
-								<h4>2. Modelos de lenguaje</h4>
+
+								<h4>2. El problema con Vulkan: la gráfica que nadie usaba</h4>
+								<p>Las primeras pruebas con el editor eran desesperantes: la primera respuesta de una tarea tardaba entre cinco y siete minutos.
+								Para entender por qué hay que saber que un modelo hace dos trabajos distintos:</p>
+								<ul class="default">
+									<li><strong>Procesar el prompt.</strong> Lee todo lo que le llega de golpe: instrucciones, herramientas, ficheros.
+									Es un cálculo masivo y paralelo, justo lo que mejor hace una GPU.</li>
+									<li><strong>Generar la respuesta.</strong> Escribe un token cada vez. Aquí manda la velocidad de la memoria, no la potencia de cálculo.</li>
+								</ul>
+								<p>Un agente de código manda unos 13.000 tokens de instrucciones en cada tarea. En CPU se procesaban a unos 40 tokens por segundo:
+								más de cinco minutos antes de escribir la primera palabra. Probé a cambiar el número de hilos y no mejoró nada;
+								el valor por defecto de Ollama (14 hilos) era el más rápido. Lo que sí vi es que los núcleos no pasaban de 3,3 GHz con carga,
+								aunque el máximo es 5 GHz, seguramente por el límite de consumo del mini PC.</p>
+								<p>La Iris Xe es una gráfica integrada, pero tiene 96 unidades de ejecución que se pueden usar para calcular con
+								<strong>Vulkan</strong>, una API gráfica y de cálculo abierta que funciona con los controladores libres de Mesa.
+								No hace falta CUDA ni una tarjeta NVIDIA. Para saber si merecía la pena, descargué llama.cpp compilado con Vulkan
+								y medí el mismo modelo (<code>glm4:9b</code>) en CPU y en la gráfica:</p>
+								<table class="data-table">
+									<tr><th>Prueba con llama.cpp</th><th>CPU</th><th>Iris Xe (Vulkan)</th></tr>
+									<tr><td>Procesado del prompt</td><td>16,4 tokens/s</td><td><strong>96,8 tokens/s</strong></td></tr>
+									<tr><td>Generación</td><td>3,7 tokens/s</td><td>4,6 tokens/s</td></tr>
+								</table>
+								<p>Seis veces más rápido en la parte lenta. Ahora había que conseguir que Ollama lo hiciera, y ahí aparecieron tres problemas:</p>
+								<ol class="default">
+									<li><strong>El snap no traía Vulkan.</strong> Mi Ollama era un paquete snap de la comunidad. Los snaps corren en un sandbox
+									con sus propias librerías, y ese en concreto no incluía <code>libvulkan</code> ni el controlador de Intel.
+									Aunque el sistema tenía Vulkan funcionando, Ollama no podía verlo. La solución fue sustituirlo por el Ollama oficial,
+									moviendo los 46 GB de modelos de una carpeta a otra (en el mismo disco, así que fue instantáneo).</li>
+									<li><strong>Ollama descarta las gráficas integradas.</strong> Con el Ollama oficial instalado seguía usando la CPU.
+									El registro lo explicaba: <code>dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1</code>.
+									Por defecto ignora las iGPU, porque en muchos equipos son más lentas que la CPU. Se activa con una variable de entorno
+									en un fichero aparte de systemd (un <em>drop-in</em>), que no se pierde al actualizar Ollama.</li>
+									<li><strong>Modelos rotos en la mudanza.</strong> Las versiones de 32k de contexto que había creado con un <code>Modelfile</code>
+									quedaron con el manifiesto incompleto. Como solo son una configuración encima de los pesos, recrearlas fue cuestión de segundos.</li>
+								</ol>
+								<p>El resultado con el modelo que uso a diario (<code>gpt-oss</code> con 32k de contexto):</p>
+								<table class="data-table">
+									<tr><th>gpt-oss 20B</th><th>CPU</th><th>Iris Xe (Vulkan)</th></tr>
+									<tr><td>Procesado del prompt</td><td>39-44 tokens/s</td><td><strong>150-169 tokens/s</strong></td></tr>
+									<tr><td>Generación</td><td>9,6-9,8 tokens/s</td><td>6-7 tokens/s</td></tr>
+									<tr><td>Tarea de prueba en el editor</td><td>463 s</td><td><strong>173 s</strong></td></tr>
+								</table>
+								<p>Hay una contrapartida: la generación es un 30 % más lenta en la gráfica que en la CPU. Pero en un agente
+								la mayor parte del tiempo se va en leer contexto, así que el balance es claramente positivo.
+								La gráfica integrada no tiene memoria propia: usa la misma RAM que el sistema, de modo que el consumo de memoria no cambia.</p>
+								<blockquote>Lección aprendida: antes de comprar hardware, mide. Una gráfica integrada que nunca habría considerado
+								para IA ha resultado ser la mejora más grande de todo el proyecto, y solo hacía falta un benchmark de diez minutos para descubrirlo.</blockquote>
+
+								<h4>3. Modelos de lenguaje</h4>
 								<p>Probé varios modelos abiertos. Lo que más importa para un agente es que sepa <strong>llamar a herramientas</strong> de forma fiable,
 								más incluso que su conocimiento general.</p>
 								<table class="data-table">
 									<tr><th>Modelo</th><th>Tipo</th><th>Para qué lo uso</th></tr>
-									<tr><td><code>gpt-oss:20b</code></td><td>MoE, ~13 GB</td><td>Modelo principal del editor. Rápido en CPU y bueno con herramientas.</td></tr>
+									<tr><td><code>gpt-oss:20b</code></td><td>MoE, ~13 GB</td><td>Modelo principal del editor, en una variante con 32k de contexto. Rápido y bueno con herramientas.</td></tr>
 									<tr><td><code>qwen2.5-coder:14b</code></td><td>Denso, ~9 GB</td><td>Código y scripts. Modelo por defecto de myagent.</td></tr>
 									<tr><td><code>glm4:9b</code></td><td>Denso, ~5,5 GB</td><td>Uso general cuando hay poca memoria libre.</td></tr>
 									<tr><td><code>deepseek-r1:32b</code></td><td>Denso, ~19 GB</td><td>Razonamiento largo. Demasiado lento en CPU y no está pensado para usar herramientas.</td></tr>
@@ -240,7 +291,7 @@
 								<p>Para los embeddings (los vectores que representan el significado de un texto) uso <code>nomic-embed-text</code>, también en Ollama.
 								Valoré <code>all-MiniLM-L6-v2</code> con sentence-transformers, pero preferí tener todos los modelos en el mismo motor.</p>
 
-								<h4>3. El bucle del agente: Strands Agents</h4>
+								<h4>4. El bucle del agente: Strands Agents</h4>
 								<p>El framework de agentes es la pieza que implementa el bucle ReAct: manda el mensaje al modelo, interpreta la llamada a herramienta,
 								la ejecuta y devuelve el resultado.</p>
 								<table class="data-table">
@@ -255,7 +306,7 @@
 								Tenía problemas conocidos con las llamadas a herramientas de Ollama y no compartía el contexto ni el RAG de myagent.
 								Ampliar myagent con unas pocas herramientas era más sencillo y más mantenible.</p>
 
-								<h4>4. RAG: Qdrant</h4>
+								<h4>5. RAG: Qdrant</h4>
 								<p>Una base de datos vectorial guarda los embeddings de los fragmentos de documentos y permite buscar los más parecidos a una pregunta.</p>
 								<table class="data-table">
 									<tr><th>Opción</th><th>Actualización incremental</th><th>Servidor</th><th>Comentario</th></tr>
@@ -272,7 +323,7 @@
 								Exponer el RAG como API tiene sentido si varias aplicaciones comparten el índice, pero para un único agente en la terminal
 								solo añadía latencia, otro contenedor y un segundo modelo. Ahora el agente usa Qdrant directamente como librería.</p>
 
-								<h4>5. El homelab: SSH, MCP y secretos</h4>
+								<h4>6. El homelab: SSH, MCP y secretos</h4>
 								<p>Esta fue la parte más interesante, porque mezcla IA con seguridad. Un agente que puede ejecutar comandos en tus servidores
 								tiene que estar muy bien atado.</p>
 								<ul class="default">
@@ -294,14 +345,14 @@
 								<blockquote>Lección aprendida: conviene que el alias SSH coincida con el nombre de red del equipo.
 								Tenía un Raspberry Pi con un alias abreviado distinto de su nombre <code>.local</code> y acabó causando confusión; lo renombré en todo el proyecto.</blockquote>
 
-								<h4>6. El editor: VSCodium con Roo Code</h4>
+								<h4>7. El editor: VSCodium con Kilo Code</h4>
 								<p>Para el trabajo diario en código quería algo parecido a los IDE con agente comerciales: un chat que lee el proyecto,
 								propone cambios, edita ficheros y ejecuta comandos con mi aprobación. La mayoría de estos IDE no permiten conectar modelos propios,
 								así que busqué alternativas abiertas.</p>
 								<table class="data-table">
 									<tr><th>Pieza</th><th>Alternativas</th><th>Elección y motivo</th></tr>
 									<tr><td>Editor</td><td>VS Code, VSCodium</td><td><strong>VSCodium</strong>: es el mismo código de VS Code con licencia MIT y sin telemetría.</td></tr>
-									<tr><td>Extensión de agente</td><td>Roo Code, Cline, Continue</td><td><strong>Roo Code</strong>: edita ficheros, ejecuta comandos con aprobación, soporta MCP, reglas por proyecto y modos personalizados.</td></tr>
+									<tr><td>Extensión de agente</td><td>Roo Code, Cline, Kilo Code, Continue</td><td><strong>Kilo Code</strong>: edita ficheros, ejecuta comandos con aprobación, soporta MCP, reglas y modos. Trae su propio motor. Ver abajo.</td></tr>
 									<tr><td>Agente en terminal</td><td>OpenCode, Aider</td><td>Quedan como opción para trabajar sin editor.</td></tr>
 									<tr><td>Instalación</td><td>Flatpak, Snap, paquete <code>.deb</code></td><td><strong>.deb</strong> desde el repositorio oficial. Ver abajo.</td></tr>
 								</table>
@@ -310,8 +361,15 @@
 								del sistema real. Dentro del sandbox esas herramientas no están o son otras, y la forma habitual de salir
 								(<code>flatpak-spawn --host</code>) anula precisamente el aislamiento. Para un agente que ya pide aprobación antes de cada comando,
 								el paquete nativo es más práctico.</p>
+								<p>Mi primera elección fue <strong>Roo Code</strong>, pero nunca llegó a responder: la tarea se quedaba esperando sin mostrar ningún error.
+								Los registros de VSCodium daban la pista: <code>Could not find ripgrep binary</code>. Roo Code usa <em>ripgrep</em>, el buscador de ficheros
+								que viene dentro del propio editor, para listar el proyecto antes de la primera petición. La versión nueva de VSCodium lo guarda en otra carpeta
+								y Roo Code no lo encontraba. Se podía arreglar con un enlace simbólico, pero un parche que se rompe con cada actualización no me convencía.
+								Revisé cómo buscaban ripgrep las alternativas: <strong>Cline</strong> tenía el mismo fallo (Roo Code nace de él),
+								mientras que <strong>Kilo Code</strong> trae su propio motor y no depende del editor. Funcionó a la primera.</p>
 								<p>Las reglas que guían al agente (idioma, convenciones de privacidad, qué comandos debe confirmar) están en un fichero Markdown
-								en <code>~/.roo/rules/</code>, que Roo Code aplica a todos los proyectos.</p>
+								que Kilo Code carga como instrucciones globales en todos los proyectos. Para comprobarlo le pregunté por ellas, y respondió con el alias
+								del Raspberry Pi de voz y la obligación de pedir confirmación antes de un comando destructivo.</p>
 
 								<h3>El resultado final</h3>
 
@@ -319,11 +377,11 @@
 <pre class="diagram">
 BMAX B9 (i9-12900HK, 32 GB, sin GPU)
 │
-├── Ollama  (localhost:11434)
+├── Ollama oficial (localhost:11434) ──► Iris Xe por Vulkan
 │     ├── gpt-oss:20b, qwen2.5-coder:14b (32k), glm4:9b ...
 │     └── nomic-embed-text  (embeddings)
 │
-├── VSCodium + Roo Code ──────────► Ollama
+├── VSCodium + Kilo Code ─────────► Ollama
 │
 └── myagent (terminal)
       └── Strands Agents  (bucle ReAct)
@@ -333,6 +391,7 @@ BMAX B9 (i9-12900HK, 32 GB, sin GPU)
             └── MCP (clave restringida, SSH stdio) ──► mcpserver.local
 
 Configuración privada: fuera de git, permisos 700, con copia de seguridad
+Mantenimiento: actualización automática cada domingo (systemd)
 </pre>
 
 								<p><strong>Qué funciona bien</strong></p>
@@ -344,8 +403,8 @@ Configuración privada: fuera de git, permisos 700, con copia de seguridad
 
 								<p><strong>Limitaciones honestas</strong></p>
 								<ul class="default">
-									<li><strong>Velocidad.</strong> En CPU, lo que más tarda es procesar el contexto inicial, porque el agente manda muchas instrucciones en cada turno.
-									La primera respuesta puede tardar decenas de segundos.</li>
+									<li><strong>Velocidad.</strong> Aun con la Iris Xe, la primera respuesta de una tarea tarda uno o dos minutos, porque el agente manda muchas instrucciones.
+									Los pasos siguientes son mucho más rápidos: el motor reutiliza lo que ya ha procesado.</li>
 									<li><strong>Calidad.</strong> Un modelo de 14B o 20B cuantizado queda claramente por debajo de los modelos comerciales grandes
 									en tareas largas con muchos ficheros.</li>
 									<li><strong>Memoria.</strong> Con 32 GB hay que vigilar qué más está abierto. Un modelo de 19 GB solo entra con margen
@@ -355,10 +414,25 @@ Configuración privada: fuera de git, permisos 700, con copia de seguridad
 								El escritorio fijaba <code>SSH_AUTH_SOCK</code> a un agente SSH que no estaba arrancado, mientras las claves estaban cargadas en otro (el de gcr).
 								Si un programa sin terminal no puede usar tus claves, revisa a qué socket apunta esa variable.</blockquote>
 
+								<h3>Mantenimiento: actualizaciones automáticas</h3>
+								<p>Un sistema así tiene muchas piezas que se actualizan por separado: el editor, la extensión, el motor, los modelos
+								y las librerías de Python del agente. Para no tener que acordarme, un único script lo actualiza todo:</p>
+								<ol class="default">
+									<li>VSCodium, desde su repositorio de paquetes.</li>
+									<li>Ollama, con su instalador oficial. Después comprueba que sigue usando la Iris Xe.</li>
+									<li>Los modelos, que solo se descargan si han cambiado, y las variantes de 32k de contexto.</li>
+									<li>Las extensiones del editor.</li>
+									<li>Las librerías de Python del agente. Antes guarda las versiones actuales y, si alguno de los más de 300 tests falla
+									con las nuevas, vuelve atrás solo.</li>
+								</ol>
+								<p>Un <strong>timer de systemd</strong> lo lanza cada domingo. Si el equipo estaba apagado, se ejecuta al encenderlo.
+								Al terminar deja un registro y un aviso en el escritorio. La vuelta atrás automática de las librerías es lo que me permite
+								dejarlo funcionar sin vigilarlo: una actualización que rompe algo no llega a quedarse instalada.</p>
+
 								<h3>Próximos pasos</h3>
 								<ul class="default">
 									<li>Probar Qwen3-Coder-30B-A3B ahora que hay memoria libre.</li>
-									<li>Medir si el backend Vulkan de llama.cpp acelera el procesamiento del contexto en la Iris Xe.</li>
+									<li>Probar el perfil de energía de máximo rendimiento para ver si los núcleos superan los 3,3 GHz con carga.</li>
 									<li>Ampliar las herramientas MCP del homelab, por ejemplo para consultar Home Assistant y la monitorización.</li>
 								</ul>
 								<p>Lo mejor del proyecto ha sido entender cada pieza. Un agente no es magia: es un modelo de lenguaje dentro de un bucle,

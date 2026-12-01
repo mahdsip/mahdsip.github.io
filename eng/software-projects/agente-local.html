@@ -8,8 +8,8 @@
 	<head>
 		<title>A local LLM agent on a mini PC - Miguel Angel Huerta's Blog</title>
 		<meta http-equiv="content-type" content="text/html; charset=utf-8" />
-		<meta name="description" content="How I built an AI agent that runs entirely on a BMAX B9 mini PC without a GPU: local models with Ollama, Strands Agents, RAG with Qdrant, homelab administration over SSH and MCP, and VSCodium with Roo Code as a replacement for a paid IDE." />
-		<meta name="keywords" content="local LLM, Ollama, Strands Agents, Qdrant, RAG, MCP, Roo Code, VSCodium, homelab, Raspberry Pi" />
+		<meta name="description" content="How I built an AI agent that runs entirely on a BMAX B9 mini PC without a GPU: local models with Ollama, Strands Agents, RAG with Qdrant, homelab administration over SSH and MCP, the Iris Xe accelerated with Vulkan, and VSCodium with Kilo Code as a replacement for a paid IDE." />
+		<meta name="keywords" content="local LLM, Ollama, Strands Agents, Qdrant, RAG, MCP, Kilo Code, VSCodium, Vulkan, homelab, Raspberry Pi" />
 		<link href='http://fonts.googleapis.com/css?family=Oxygen:400,300,700' rel='stylesheet' type='text/css'>
 		<!--[if lte IE 8]><script src="../../js/html5shiv.js"></script><![endif]-->
         <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
@@ -117,7 +117,8 @@
 									<li><a href="https://qdrant.tech/">Qdrant</a></li>
 									<li><a href="https://modelcontextprotocol.io/">Model Context Protocol</a></li>
 									<li><a href="https://vscodium.com/">VSCodium</a></li>
-									<li><a href="https://roocode.com/">Roo Code</a></li>
+									<li><a href="https://kilo.ai/">Kilo Code</a></li>
+									<li><a href="https://docs.ollama.com/gpu">Ollama and Vulkan</a></li>
 									<li><a href="home-assistant.html">Home Assistant</a></li>
 									<li><a href="nextcloud.html">Nextcloud</a></li>
 								</ul>
@@ -209,7 +210,8 @@
 
 								<h4>Stage 4: an IDE with local models</h4>
 								<p>Finally, I wanted to work in the editor the same way as with a commercial assistant, but with my own models.
-								That is where VSCodium and Roo Code came in.</p>
+								That is where VSCodium and Kilo Code came in. Along the way I found out that the mini PC's integrated graphics,
+								which nobody was using, could make the agent four times faster.</p>
 
 								<h3>The modules and the alternatives I considered</h3>
 
@@ -217,21 +219,70 @@
 								<p>The inference engine is the program that loads the model and generates text. It exposes an HTTP API that the agent and the editor connect to.</p>
 								<table class="data-table">
 									<tr><th>Option</th><th>Pros</th><th>Cons</th></tr>
-									<tr><td><strong>Ollama</strong> (chosen)</td><td>Downloads models with one command, manages memory on its own, has its own API plus an OpenAI-compatible one.</td><td>Less fine-grained control. Its default context is very small.</td></tr>
+									<tr><td><strong>Official Ollama</strong> (chosen)</td><td>Downloads models with one command, manages memory on its own, has its own API plus an OpenAI-compatible one. Ships the Vulkan backend.</td><td>Less fine-grained control. Its default context is very small.</td></tr>
+									<tr><td>Ollama as a snap</td><td>Installs from the Ubuntu store and updates itself.</td><td>Community-packaged, lags behind the official release, and its sandbox doesn't include Vulkan. It was what I started with.</td></tr>
 									<tr><td>llama.cpp (<code>llama-server</code>)</td><td>The engine Ollama is built on. Lets you tune threads, context, cache and GPU backend (Vulkan, SYCL).</td><td>More manual work: downloading GGUF files, choosing parameters, creating the service.</td></tr>
 								</table>
 								<p>At first I considered <code>llama-server</code> to squeeze out more performance, but Ollama does the same job and I already had it running.
-								Switching would only make sense to use the Iris Xe through Vulkan.</p>
+								In the end llama.cpp was useful for something else: checking whether the integrated graphics could help. More on that in the next section.</p>
 								<blockquote>Lesson learned: Ollama starts models with a context window of a few thousand tokens.
 								An agent sends its instructions, tools and files on every turn, and at that size the text is silently truncated.
 								The agent starts to "forget" things. The fix is a <code>Modelfile</code> with <code>PARAMETER num_ctx 32768</code>.</blockquote>
 
-								<h4>2. Language models</h4>
+
+								<h4>2. The Vulkan problem: the GPU nobody was using</h4>
+								<p>The first tests with the editor were painful: the first answer of a task took five to seven minutes.
+								To understand why, you need to know that a model does two different jobs:</p>
+								<ul class="default">
+									<li><strong>Processing the prompt.</strong> It reads everything it receives at once: instructions, tools, files.
+									It is a massive, parallel computation, exactly what a GPU is best at.</li>
+									<li><strong>Generating the answer.</strong> It writes one token at a time. Here memory speed matters, not raw compute.</li>
+								</ul>
+								<p>A coding agent sends about 13,000 tokens of instructions with every task. On the CPU they were processed at about 40 tokens per second:
+								more than five minutes before the first word. Changing the number of threads didn't help;
+								Ollama's default (14 threads) was the fastest. What I did notice is that the cores never went above 3.3 GHz under load,
+								even though the maximum is 5 GHz, most likely because of the mini PC's power limit.</p>
+								<p>The Iris Xe is an integrated GPU, but it has 96 execution units that can be used for compute through
+								<strong>Vulkan</strong>, an open graphics and compute API that works with the open-source Mesa drivers.
+								No CUDA or NVIDIA card required. To find out whether it was worth it, I downloaded llama.cpp built with Vulkan
+								and measured the same model (<code>glm4:9b</code>) on the CPU and on the GPU:</p>
+								<table class="data-table">
+									<tr><th>llama.cpp test</th><th>CPU</th><th>Iris Xe (Vulkan)</th></tr>
+									<tr><td>Prompt processing</td><td>16.4 tokens/s</td><td><strong>96.8 tokens/s</strong></td></tr>
+									<tr><td>Generation</td><td>3.7 tokens/s</td><td>4.6 tokens/s</td></tr>
+								</table>
+								<p>Six times faster on the slow part. Now Ollama had to do the same, and three problems showed up:</p>
+								<ol class="default">
+									<li><strong>The snap didn't ship Vulkan.</strong> My Ollama was a community snap package. Snaps run in a sandbox
+									with their own libraries, and that one didn't include <code>libvulkan</code> or the Intel driver.
+									Even though Vulkan worked on the system, Ollama couldn't see it. The fix was to replace it with the official Ollama,
+									moving the 46 GB of models from one folder to another (on the same disk, so it was instant).</li>
+									<li><strong>Ollama drops integrated GPUs.</strong> With the official Ollama installed it still used the CPU.
+									The log explained why: <code>dropping integrated GPU; to enable, set OLLAMA_IGPU_ENABLE=1</code>.
+									By default it ignores iGPUs, because on many machines they are slower than the CPU. You enable it with an environment variable
+									in a separate systemd file (a <em>drop-in</em>), which survives Ollama updates.</li>
+									<li><strong>Models broken in the move.</strong> The 32k-context variants I had created with a <code>Modelfile</code>
+									ended up with incomplete manifests. Since they are only a configuration layer on top of the weights, recreating them took seconds.</li>
+								</ol>
+								<p>The result with the model I use every day (<code>gpt-oss</code> with 32k context):</p>
+								<table class="data-table">
+									<tr><th>gpt-oss 20B</th><th>CPU</th><th>Iris Xe (Vulkan)</th></tr>
+									<tr><td>Prompt processing</td><td>39-44 tokens/s</td><td><strong>150-169 tokens/s</strong></td></tr>
+									<tr><td>Generation</td><td>9.6-9.8 tokens/s</td><td>6-7 tokens/s</td></tr>
+									<tr><td>Test task in the editor</td><td>463 s</td><td><strong>173 s</strong></td></tr>
+								</table>
+								<p>There is a trade-off: generation is 30% slower on the GPU than on the CPU. But an agent spends most of its time
+								reading context, so the overall balance is clearly positive.
+								The integrated GPU has no memory of its own: it uses the same RAM as the system, so memory usage doesn't change.</p>
+								<blockquote>Lesson learned: measure before buying hardware. An integrated GPU I would never have considered for AI
+								turned out to be the biggest improvement in the whole project, and a ten-minute benchmark was all it took to find out.</blockquote>
+
+								<h4>3. Language models</h4>
 								<p>I tried several open models. What matters most for an agent is that it can <strong>call tools</strong> reliably,
 								even more than its general knowledge.</p>
 								<table class="data-table">
 									<tr><th>Model</th><th>Type</th><th>What I use it for</th></tr>
-									<tr><td><code>gpt-oss:20b</code></td><td>MoE, ~13 GB</td><td>Main model in the editor. Fast on CPU and good with tools.</td></tr>
+									<tr><td><code>gpt-oss:20b</code></td><td>MoE, ~13 GB</td><td>Main model in the editor, in a 32k-context variant. Fast and good with tools.</td></tr>
 									<tr><td><code>qwen2.5-coder:14b</code></td><td>Dense, ~9 GB</td><td>Code and scripts. Default model in myagent.</td></tr>
 									<tr><td><code>glm4:9b</code></td><td>Dense, ~5.5 GB</td><td>General use when free memory is low.</td></tr>
 									<tr><td><code>deepseek-r1:32b</code></td><td>Dense, ~19 GB</td><td>Long reasoning. Too slow on CPU and not designed for tool use.</td></tr>
@@ -240,7 +291,7 @@
 								<p>For embeddings (the vectors that represent the meaning of a text) I use <code>nomic-embed-text</code>, also on Ollama.
 								I considered <code>all-MiniLM-L6-v2</code> with sentence-transformers, but preferred to keep every model in the same engine.</p>
 
-								<h4>3. The agent loop: Strands Agents</h4>
+								<h4>4. The agent loop: Strands Agents</h4>
 								<p>The agent framework is the part that implements the ReAct loop: it sends the message to the model, interprets the tool call,
 								runs it and returns the result.</p>
 								<table class="data-table">
@@ -255,7 +306,7 @@
 								It had known problems with Ollama tool calls and did not share myagent's context or RAG.
 								Extending myagent with a few tools was simpler and easier to maintain.</p>
 
-								<h4>4. RAG: Qdrant</h4>
+								<h4>5. RAG: Qdrant</h4>
 								<p>A vector database stores the embeddings of document fragments and finds the ones closest to a question.</p>
 								<table class="data-table">
 									<tr><th>Option</th><th>Incremental updates</th><th>Server</th><th>Comment</th></tr>
@@ -272,7 +323,7 @@
 								Exposing RAG as an API makes sense when several applications share the index, but for a single terminal agent
 								it only added latency, another container and a second model. Now the agent uses Qdrant directly as a library.</p>
 
-								<h4>5. The homelab: SSH, MCP and secrets</h4>
+								<h4>6. The homelab: SSH, MCP and secrets</h4>
 								<p>This was the most interesting part, because it mixes AI with security. An agent that can run commands on your servers
 								has to be kept on a very short leash.</p>
 								<ul class="default">
@@ -294,14 +345,14 @@
 								<blockquote>Lesson learned: it pays to make each SSH alias match the machine's network name.
 								I had a Raspberry Pi with a short alias that differed from its <code>.local</code> name and it ended up causing confusion; I renamed it across the whole project.</blockquote>
 
-								<h4>6. The editor: VSCodium with Roo Code</h4>
+								<h4>7. The editor: VSCodium with Kilo Code</h4>
 								<p>For day-to-day coding I wanted something similar to commercial agent IDEs: a chat that reads the project,
 								proposes changes, edits files and runs commands with my approval. Most of those IDEs don't let you plug in your own models,
 								so I looked for open alternatives.</p>
 								<table class="data-table">
 									<tr><th>Part</th><th>Alternatives</th><th>Choice and reason</th></tr>
 									<tr><td>Editor</td><td>VS Code, VSCodium</td><td><strong>VSCodium</strong>: the same VS Code source under the MIT licence, without telemetry.</td></tr>
-									<tr><td>Agent extension</td><td>Roo Code, Cline, Continue</td><td><strong>Roo Code</strong>: edits files, runs commands with approval, supports MCP, per-project rules and custom modes.</td></tr>
+									<tr><td>Agent extension</td><td>Roo Code, Cline, Kilo Code, Continue</td><td><strong>Kilo Code</strong>: edits files, runs commands with approval, supports MCP, rules and modes. Ships its own engine. See below.</td></tr>
 									<tr><td>Terminal agent</td><td>OpenCode, Aider</td><td>Kept as an option for working without an editor.</td></tr>
 									<tr><td>Installation</td><td>Flatpak, Snap, <code>.deb</code> package</td><td><strong>.deb</strong> from the official repository. See below.</td></tr>
 								</table>
@@ -310,8 +361,15 @@
 								Inside the sandbox those tools are missing or different, and the usual way out
 								(<code>flatpak-spawn --host</code>) cancels the isolation. For an agent that already asks for approval before each command,
 								the native package is more practical.</p>
+								<p>My first choice was <strong>Roo Code</strong>, but it never answered: the task just sat there waiting, with no error shown.
+								VSCodium's logs gave the clue: <code>Could not find ripgrep binary</code>. Roo Code uses <em>ripgrep</em>, the file search tool
+								bundled with the editor itself, to list the project before the first request. The new VSCodium release keeps it in a different folder
+								and Roo Code couldn't find it. A symlink would have fixed it, but I didn't like a patch that breaks with every update.
+								I checked how the alternatives look for ripgrep: <strong>Cline</strong> had the same bug (Roo Code is a fork of it),
+								while <strong>Kilo Code</strong> ships its own engine and doesn't depend on the editor. It worked first time.</p>
 								<p>The rules that guide the agent (language, privacy conventions, which commands it must confirm) live in a Markdown file
-								in <code>~/.roo/rules/</code>, which Roo Code applies to every project.</p>
+								that Kilo Code loads as global instructions in every project. To check, I asked it about them, and it answered with the alias
+								of the voice Raspberry Pi and the requirement to ask for confirmation before a destructive command.</p>
 
 								<h3>The end result</h3>
 
@@ -319,11 +377,11 @@
 <pre class="diagram">
 BMAX B9 (i9-12900HK, 32 GB, no GPU)
 │
-├── Ollama  (localhost:11434)
+├── Official Ollama (localhost:11434) ──► Iris Xe via Vulkan
 │     ├── gpt-oss:20b, qwen2.5-coder:14b (32k), glm4:9b ...
 │     └── nomic-embed-text  (embeddings)
 │
-├── VSCodium + Roo Code ──────────► Ollama
+├── VSCodium + Kilo Code ─────────► Ollama
 │
 └── myagent (terminal)
       └── Strands Agents  (ReAct loop)
@@ -333,6 +391,7 @@ BMAX B9 (i9-12900HK, 32 GB, no GPU)
             └── MCP (restricted key, SSH stdio) ──► mcpserver.local
 
 Private configuration: outside git, 700 permissions, backed up
+Maintenance: automatic update every Sunday (systemd)
 </pre>
 
 								<p><strong>What works well</strong></p>
@@ -344,8 +403,8 @@ Private configuration: outside git, 700 permissions, backed up
 
 								<p><strong>Honest limitations</strong></p>
 								<ul class="default">
-									<li><strong>Speed.</strong> On a CPU, the slowest part is processing the initial context, because the agent sends a lot of instructions on every turn.
-									The first answer can take tens of seconds.</li>
+									<li><strong>Speed.</strong> Even with the Iris Xe, the first answer of a task takes one or two minutes, because the agent sends a lot of instructions.
+									The following steps are much faster: the engine reuses what it has already processed.</li>
 									<li><strong>Quality.</strong> A quantized 14B or 20B model is clearly behind large commercial models
 									on long tasks spanning many files.</li>
 									<li><strong>Memory.</strong> With 32 GB you have to watch what else is open. A 19 GB model only fits comfortably
@@ -355,10 +414,25 @@ Private configuration: outside git, 700 permissions, backed up
 								The desktop pointed <code>SSH_AUTH_SOCK</code> at an SSH agent that wasn't running, while the keys were loaded in a different one (gcr's).
 								If a program without a terminal can't use your keys, check which socket that variable points to.</blockquote>
 
+								<h3>Maintenance: automatic updates</h3>
+								<p>A setup like this has many parts that update separately: the editor, the extension, the engine, the models
+								and the agent's Python libraries. So I don't have to remember, a single script updates everything:</p>
+								<ol class="default">
+									<li>VSCodium, from its package repository.</li>
+									<li>Ollama, with its official installer. Then it checks that the Iris Xe is still in use.</li>
+									<li>The models, which are only downloaded if they changed, and the 32k-context variants.</li>
+									<li>The editor extensions.</li>
+									<li>The agent's Python libraries. It first saves the current versions and, if any of the 300+ tests fails
+									with the new ones, it rolls back on its own.</li>
+								</ol>
+								<p>A <strong>systemd timer</strong> runs it every Sunday. If the machine was off, it runs when it is switched on.
+								When it finishes it leaves a log and a desktop notification. The automatic rollback of the libraries is what lets me
+								leave it running unattended: an update that breaks something never stays installed.</p>
+
 								<h3>Next steps</h3>
 								<ul class="default">
 									<li>Try Qwen3-Coder-30B-A3B now that there is free memory.</li>
-									<li>Measure whether llama.cpp's Vulkan backend speeds up context processing on the Iris Xe.</li>
+									<li>Try the maximum-performance power profile to see whether the cores go above 3.3 GHz under load.</li>
 									<li>Add more homelab MCP tools, for example to query Home Assistant and the monitoring stack.</li>
 								</ul>
 								<p>The best part of the project has been understanding every piece. An agent isn't magic: it's a language model inside a loop,
