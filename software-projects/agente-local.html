@@ -288,8 +288,9 @@
 									<tr><td><code>deepseek-r1:32b</code></td><td>Denso, ~19 GB</td><td>Razonamiento largo. Demasiado lento en CPU y no está pensado para usar herramientas.</td></tr>
 									<tr><td>Qwen3-Coder-30B-A3B</td><td>MoE, ~19 GB</td><td>Candidato para código cuando hay RAM libre de sobra. Pendiente de probar.</td></tr>
 								</table>
-								<p>Para los embeddings (los vectores que representan el significado de un texto) uso <code>nomic-embed-text</code>, también en Ollama.
-								Valoré <code>all-MiniLM-L6-v2</code> con sentence-transformers, pero preferí tener todos los modelos en el mismo motor.</p>
+								<p>Para los embeddings (los vectores que representan el significado de un texto) empecé con <code>nomic-embed-text</code>, también en Ollama.
+								Valoré <code>all-MiniLM-L6-v2</code> con sentence-transformers, pero preferí tener todos los modelos en el mismo motor.
+								Más adelante cuento cómo medí que <code>nomic</code> apenas funcionaba con mis documentos y por qué lo cambié por <code>qwen3-embedding</code>.</p>
 
 								<h4>4. El bucle del agente: Strands Agents</h4>
 								<p>El framework de agentes es la pieza que implementa el bucle ReAct: manda el mensaje al modelo, interpreta la llamada a herramienta,
@@ -379,14 +380,14 @@ BMAX B9 (i9-12900HK, 32 GB, sin GPU)
 │
 ├── Ollama oficial (localhost:11434) ──► Iris Xe por Vulkan
 │     ├── gpt-oss:20b, qwen2.5-coder:14b (32k), glm4:9b ...
-│     └── nomic-embed-text  (embeddings)
+│     └── qwen3-embedding  (embeddings)
 │
 ├── VSCodium + Kilo Code ─────────► Ollama
 │
 └── myagent (terminal)
       └── Strands Agents  (bucle ReAct)
             ├── bash_exec, file_read, file_write, list_dir  (con confirmación)
-            ├── rag_search ──────────► Qdrant (Docker, opcional)
+            ├── rag_search ──────────► Qdrant (servicio local, con clave)
             ├── SSH (clave admin) ───► Raspberry Pi del homelab (*.local)
             └── MCP (clave restringida, SSH stdio) ──► mcpserver.local
 
@@ -414,6 +415,73 @@ Mantenimiento: actualización automática cada domingo (systemd)
 								El escritorio fijaba <code>SSH_AUTH_SOCK</code> a un agente SSH que no estaba arrancado, mientras las claves estaban cargadas en otro (el de gcr).
 								Si un programa sin terminal no puede usar tus claves, revisa a qué socket apunta esa variable.</blockquote>
 
+								<h3>Buscar en todos mis documentos</h3>
+
+								<p>Con el agente funcionando, el siguiente paso era el que motivó el proyecto: que pudiera consultar
+								<strong>todos mis documentos</strong>, unos 3.400 ficheros entre PDF, Word, Excel, presentaciones y notas.
+								Indexarlos una vez es fácil; mantener el índice al día cuando los ficheros cambian ya no tanto.</p>
+
+								<h4>Un índice que se mantiene solo</h4>
+								<p>Revisando el código de indexación descubrí varios fallos que lo hacían inservible a largo plazo:
+								al modificar un fichero, sus fragmentos antiguos se quedaban en el índice junto a los nuevos; los ficheros borrados nunca desaparecían;
+								dos carpetas con un fichero del mismo nombre se pisaban, y no sabía leer PDF ni documentos de Office.
+								Lo reescribí con unas reglas sencillas:</p>
+								<ul class="default">
+									<li>Cada fichero se identifica por su ruta completa. Si cambia (primero se mira el tamaño y la fecha y, si hace falta, una huella SHA-256),
+									se borran sus fragmentos y se indexa otra vez.</li>
+									<li>Lo que se borra del disco se borra del índice. Pero si una carpeta no existe en ese momento, por ejemplo un disco sin montar,
+									no se toca: mejor no borrar nada que borrarlo todo por error.</li>
+									<li>Si la indexación se corta, guarda lo hecho y continúa en la siguiente ejecución.</li>
+									<li>Cuando el lector de documentos aprende a leer un formato nuevo, los ficheros que antes fallaban se vuelven a intentar.</li>
+								</ul>
+								<p>Una tarea programada lo ejecuta cada noche y solo procesa lo que ha cambiado: lleva segundos.
+								La primera indexación completa, en cambio, lleva horas, y el mini PC se suspendía cuando no lo usaba.
+								La solución fue que el propio proceso de indexación pida al sistema que no se suspenda (<code>systemd-inhibit</code>),
+								y solo mientras dura: en cuanto termina, el equipo vuelve a comportarse con normalidad.</p>
+								<p>Qdrant lo instalé al final sin Docker, con su binario oficial como servicio de mi usuario, escuchando solo en el propio equipo
+								y con una clave de acceso, porque en el ordenador hay más de un usuario.</p>
+
+								<h4>Los documentos reales no son limpios</h4>
+								<p>La primera pasada dejó una lista de ficheros que no se podían leer, y cada uno tenía su historia:</p>
+								<ul class="default">
+									<li><strong>PDF con contraseña</strong>, como nóminas o pólizas. Un pequeño script pide la contraseña sin mostrarla y los guarda sin protección.</li>
+									<li><strong>Ficheros que no eran lo que decían ser:</strong> un PDF que en realidad era un fichero comprimido, otro que era una foto,
+									hojas de Excel que eran páginas HTML o XML exportadas por otras aplicaciones.</li>
+									<li><strong>Descargas cortadas</strong> y PDF vacíos de 200 bytes, que solo se podían borrar.</li>
+									<li><strong>PDF escaneados</strong> sin capa de texto, unos 250. Sin reconocimiento de texto (OCR) no se pueden buscar.</li>
+								</ul>
+								<blockquote>Lección aprendida: un índice de "todos mis documentos" incluye también lo que nunca debería estar en él.
+								Al revisarlo encontré una clave para descifrar copias de WhatsApp, claves de acceso a la nube y ficheros con contraseñas.
+								El índice no sale del equipo, pero el agente puede citar cualquier fragmento en una respuesta. Hay que buscar secretos
+								en lo indexado y excluirlos explícitamente.</blockquote>
+
+								<h4>Medir antes de elegir el modelo de embeddings</h4>
+								<p>Con todo indexado, las búsquedas devolvían a menudo documentos sin relación. Para no elegir otro modelo a ciegas, preparé una prueba:
+								tomé 80 fragmentos reales de mis documentos, pedí al propio modelo de lenguaje local que escribiera para cada uno la pregunta que yo haría
+								para encontrarlo, y los mezclé con 1.000 fragmentos más. Después medí, para cada modelo, cuántas veces el documento correcto salía el primero
+								o entre los cinco primeros. Todo en local.</p>
+								<table class="data-table">
+									<tr><th>Modelo de embeddings</th><th>Primero</th><th>Entre los 5 primeros</th></tr>
+									<tr><td><code>nomic-embed-text</code> (el que usaba)</td><td>11 %</td><td>21 %</td></tr>
+									<tr><td><code>nomic-embed-text</code> con prefijos</td><td>15 %</td><td>24 %</td></tr>
+									<tr><td>Solo palabras clave (BM25)</td><td>36 %</td><td>59 %</td></tr>
+									<tr><td><code>embeddinggemma</code></td><td>48 %</td><td>68 %</td></tr>
+									<tr><td><code>bge-m3</code></td><td>51 %</td><td>68 %</td></tr>
+									<tr><td><strong><code>qwen3-embedding</code> 0.6B</strong></td><td><strong>54 %</strong></td><td><strong>74 %</strong></td></tr>
+								</table>
+								<p>El resultado fue sorprendente: el modelo que usaba encontraba menos que una búsqueda clásica por palabras clave.
+								<code>nomic-embed-text</code> está entrenado sobre todo en inglés, y mis documentos están mayoritariamente en español.
+								Los modelos multilingües triplican el acierto.</p>
+								<p>Dos detalles que aprendí por el camino:</p>
+								<ul class="default">
+									<li><strong>Los prefijos importan.</strong> Muchos modelos de embeddings esperan una instrucción delante de la pregunta
+									(por ejemplo, <code>search_query:</code>) y otra delante de los documentos. Sin ellas funcionan peor, y cada modelo usa las suyas.
+									Por eso cada modelo tiene su propia colección en Qdrant y el agente se niega a mezclar vectores de modelos distintos.</li>
+									<li><strong>Más no siempre es mejor.</strong> Combinar el mejor modelo con la búsqueda por palabras clave, una técnica muy recomendada,
+									aquí empeoraba el resultado. Sin medirlo lo habría añadido.</li>
+								</ul>
+								<p>Me quedé con <code>qwen3-embedding</code>. Indexa más despacio que otros (unas siete horas para todo), pero eso solo se paga una vez.</p>
+
 								<h3>Mantenimiento: actualizaciones automáticas</h3>
 								<p>Un sistema así tiene muchas piezas que se actualizan por separado: el editor, la extensión, el motor, los modelos
 								y las librerías de Python del agente. Para no tener que acordarme, un único script lo actualiza todo:</p>
@@ -433,6 +501,7 @@ Mantenimiento: actualización automática cada domingo (systemd)
 								<ul class="default">
 									<li>Probar Qwen3-Coder-30B-A3B ahora que hay memoria libre.</li>
 									<li>Probar el perfil de energía de máximo rendimiento para ver si los núcleos superan los 3,3 GHz con carga.</li>
+									<li>Añadir reconocimiento de texto (OCR) para poder buscar en los PDF escaneados.</li>
 									<li>Ampliar las herramientas MCP del homelab, por ejemplo para consultar Home Assistant y la monitorización.</li>
 								</ul>
 								<p>Lo mejor del proyecto ha sido entender cada pieza. Un agente no es magia: es un modelo de lenguaje dentro de un bucle,
