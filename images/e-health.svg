@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" role="img" aria-label="e-health: historia clínica, FHIR y analíticas">
+  <rect width="600" height="340" rx="18" fill="#10222e"/>
+  <g stroke="#1f3a4b" stroke-width="1">
+    <path d="M0 60H600M0 120H600M0 180H600M0 240H600M0 300H600"/>
+    <path d="M60 0V340M120 0V340M180 0V340M240 0V340M300 0V340M360 0V340M420 0V340M480 0V340M540 0V340"/>
+  </g>
+  <polyline fill="none" stroke="#e8463c" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"
+    points="20,170 150,170 175,170 195,120 215,220 240,60 265,250 285,170 330,170 355,145 380,170 580,170"/>
+  <g transform="translate(445 60)">
+    <rect x="0" y="0" width="110" height="110" rx="20" fill="#e8463c"/>
+    <path d="M42 20h26v22h22v26H68v22H42V68H20V42h22z" fill="#fff"/>
+  </g>
+  <text x="40" y="296" font-family="Oxygen, Arial, sans-serif" font-size="46" font-weight="700" fill="#ffffff">e-health</text>
+  <text x="250" y="296" font-family="Oxygen, Arial, sans-serif" font-size="26" fill="#9fc3d6">EHR · HIS · FHIR R4</text>
+</svg>

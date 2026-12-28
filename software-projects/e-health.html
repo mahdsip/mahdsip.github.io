@@ -1,0 +1,296 @@
+<!DOCTYPE HTML>
+<!--
+	Monochromed by TEMPLATED
+    templated.co @templatedco
+    Released for free under the Creative Commons Attribution 3.0 license (templated.co/license)
+-->
+<html>
+	<head>
+		<title>e-health - Blog de Miguel Angel Huerta</title>
+		<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+		<meta name="description" content="Proyectos de sanidad digital: plugin de analíticas para Kailona EHR, HIS libre en la nube con la Fundación Pondera, tiny-fhir-server y json-fhir-creator." />
+		<meta name="keywords" content="e-health, FHIR, EHR, HIS, OpenEMR, Kailona, Nextcloud, LOINC" />
+		<link href='http://fonts.googleapis.com/css?family=Oxygen:400,300,700' rel='stylesheet' type='text/css'>
+		<!--[if lte IE 8]><script src="../js/html5shiv.js"></script><![endif]-->
+        <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+		<script src="../js/skel.min.js"></script>
+		<script src="../js/skel-panels.min.js"></script>
+		<script src="../js/init-subfolder.js"></script>
+		<noscript>
+			<link rel="stylesheet" href="../css/skel-noscript.css" />
+			<link rel="stylesheet" href="../css/style.css" />
+		</noscript>
+		<!--[if lte IE 8]><link rel="stylesheet" href="../css/ie/v8.css" /><![endif]-->
+		<!--[if lte IE 9]><link rel="stylesheet" href="../css/ie/v9.css" /><![endif]-->
+		<style>
+			.data-table {
+				width: 100%;
+				border-collapse: collapse;
+				margin-bottom: 2em;
+				font-size: 0.9em;
+			}
+			.data-table th {
+				background: #131313;
+				color: #fff;
+				padding: 0.6em 1em;
+				text-align: left;
+			}
+			.data-table td {
+				padding: 0.6em 1em;
+				border-bottom: 1px solid #e0e0e0;
+				vertical-align: top;
+			}
+			.data-table tr:nth-child(even) td {
+				background: #f7f7f7;
+			}
+			pre.diagram {
+				background: #f4f4f4;
+				border-left: 4px solid #131313;
+				padding: 1em 1.2em;
+				margin: 1.5em 0;
+				overflow-x: auto;
+				font-family: monospace;
+				font-size: 0.85em;
+				line-height: 1.5em;
+				white-space: pre;
+			}
+			code {
+				font-family: monospace;
+				background: #f4f4f4;
+				padding: 0 0.3em;
+			}
+			blockquote {
+				border-left: 4px solid #131313;
+				margin: 1.5em 0;
+				padding: 0.5em 1.5em;
+				color: #555;
+				font-style: italic;
+			}
+		</style>
+	</head>
+	<body>
+
+	<!-- Header -->
+		<div id="header">
+			<div class="container">
+
+				<!-- Logo -->
+					<div id="logo">
+						<h1><a href="../index.html">Blog de Miguel Angel Huerta</a></h1>
+						<span>Design by TEMPLATED</span>
+						<span><a href="../eng/software-projects/e-health.html">English</a></span>
+					</div>
+
+				<!-- Nav -->
+					<nav id="nav">
+						<ul>
+							<li><a href="../index.html">Homepage</a></li>
+							<li><a href="../hardware-projects/index.html">Proyectos con Dispositivos</a></li>
+							<li class="active"><a href="index.html">Proyectos de Software</a></li>
+							<li><a href="../ai-data/index.html">IA & Data</a></li>
+							<li><a href="../vida/index.html">Vida</a></li>
+						</ul>
+					</nav>
+
+			</div>
+		</div>
+	<!-- Header -->
+
+	<!-- Main -->
+		<div id="main">
+			<div class="container">
+				<div class="row">
+
+					<!-- Sidebar -->
+						<div id="sidebar" class="4u">
+							<section>
+								<header>
+									<h2>Proyectos</h2>
+									<span class="byline">En esta página</span>
+								</header>
+								<ul class="default">
+									<li><a href="#kailona">Kailona: gráficas de analíticas</a></li>
+									<li><a href="#pondera">Fundación Pondera: HIS en la nube</a></li>
+									<li><a href="#tiny-fhir-server">tiny-fhir-server</a></li>
+									<li><a href="#json-fhir-creator">json-fhir-creator</a></li>
+									<li><a href="#conjunto">Cómo encajan</a></li>
+								</ul>
+							</section>
+							<section>
+								<header>
+									<h2>Enlaces</h2>
+									<span class="byline">Código y referencias</span>
+								</header>
+								<ul class="default">
+									<li><a href="index.html">Volver a Proyectos de Software</a></li>
+									<li><a href="https://github.com/Kailona/ehr">Kailona EHR</a></li>
+									<li><a href="https://github.com/Kailona/ehr/pull/107">Plugin de laboratorio (PR #107)</a></li>
+									<li><a href="https://fundacionpondera.org/">Fundación Pondera</a></li>
+									<li><a href="https://www.open-emr.org/">OpenEMR</a></li>
+									<li><a href="https://github.com/openemr/openemr-on-ecs">OpenEMR en Amazon ECS</a></li>
+									<li><a href="https://github.com/mahdsip/tiny-fhir-server">tiny-fhir-server</a></li>
+									<li><a href="https://github.com/mahdsip/json-fhir-creator">json-fhir-creator</a></li>
+									<li><a href="https://hl7.org/fhir/R4/">Especificación FHIR R4</a></li>
+									<li><a href="nextcloud.html">Nextcloud</a></li>
+									<li><a href="agente-local.html">Agente de IA local</a></li>
+								</ul>
+							</section>
+						</div>
+					<!-- Sidebar -->
+					<!-- Content -->
+						<div id="content" class="8u skel-cell-important">
+							<section>
+								<header>
+									<h2>e-health</h2>
+									<span class="byline">Historia clínica electrónica, sistemas hospitalarios y datos médicos con FHIR</span>
+								</header>
+								<p><a href="#" class="image full natural"><img src="../images/e-health.svg" alt="e-health: historia clínica, FHIR y analíticas"></a></p>
+								<p>Buena parte de mi carrera ha girado alrededor de los datos médicos: integrarlos, explotarlos y ponerlos al servicio de quien los necesita.
+								En esta sección reúno cuatro proyectos de sanidad digital en los que he participado o que he desarrollado.
+								Todos tienen algo en común: usan software libre y estándares abiertos, sobre todo <strong>HL7 FHIR</strong>, para que los datos de salud no queden encerrados en un programa concreto.</p>
+
+								<h3 id="kailona">Kailona: gráficas de analíticas en una historia clínica sobre Nextcloud</h3>
+								<p><a href="https://github.com/Kailona/ehr">Kailona EHR</a> es una aplicación de historia clínica electrónica personal que funciona dentro de <a href="nextcloud.html">Nextcloud</a>.
+								La idea es que cada persona guarde sus datos de salud en su propia nube privada, sin depender de un proveedor externo.
+								Es software libre con licencia AGPL-3.0 y guarda la información en formato FHIR.</p>
+								<p>Mi aportación fue el <strong>plugin de laboratorio</strong>, que añade los resultados de los análisis de sangre y los muestra como gráficas a lo largo del tiempo:</p>
+								<ul class="default">
+									<li>Ocho parámetros del hemograma: leucocitos, hemoglobina, plaquetas, linfocitos, neutrófilos, eosinófilos, basófilos y monocitos.</li>
+									<li>Un formulario para introducir y editar resultados, y una tabla con el histórico.</li>
+									<li>Conversión de los datos a recursos FHIR <code>Observation</code> y de vuelta (<code>mapToFHIR</code> y <code>mapFromFHIR</code>).</li>
+									<li>Una línea temporal por parámetro, hecha con React y Chart.js, para ver la evolución de cada valor.</li>
+								</ul>
+								<p>El código se integró en el proyecto oficial en septiembre de 2021 con la <a href="https://github.com/Kailona/ehr/pull/107">pull request #107</a>: unas 2.000 líneas repartidas en 19 ficheros.
+								El desarrollo está también en <a href="https://github.com/mahdsip/ehr">mi fork del repositorio</a>.</p>
+
+								<h3 id="pondera">Fundación Pondera: un HIS libre y sin coste en la nube</h3>
+								<p>La <a href="https://fundacionpondera.org/">Fundación Pondera</a> es una fundación de cooperación al desarrollo sin ánimo de lucro, especializada en gestión sanitaria.
+								Trabaja con equipos locales en territorios vulnerables para mejorar la gestión de hospitales y centros de salud, siempre con el objetivo de que acaben siendo autónomos.</p>
+								<p>En este proyecto colaboro como voluntario. El objetivo es ofrecer a hospitales de países en vías de desarrollo un <strong>sistema de información hospitalaria (HIS)</strong>
+								de código abierto, sin coste de licencias y alojado en la nube, para que no tengan que comprar ni mantener servidores propios.
+								Los primeros casos de uso son un hospital en Etiopía y una red de telemedicina en Ecuador.</p>
+								<p>El sistema elegido es <a href="https://www.open-emr.org/">OpenEMR</a>, una de las historias clínicas libres más usadas del mundo, con licencia GPL-3.0.
+								Cubre la historia clínica, la agenda, la prescripción y la facturación, y tiene una comunidad activa.
+								Para desplegarlo en AWS de forma gestionada partimos del proyecto oficial <a href="https://github.com/openemr/openemr-on-ecs">OpenEMR en Amazon ECS con Fargate</a>, que se ocupa de los contenedores, el escalado y la monitorización.</p>
+								<p>Como cada hospital es un proyecto distinto, la base es una <strong>landing zone multicuenta</strong> que separa responsabilidades y facilita añadir hospitales nuevos:</p>
+								<ul class="default">
+									<li><strong>Gobierno:</strong> una cuenta de gestión con AWS Control Tower, AWS Organizations, Service Catalog y StackSets. El acceso de las personas pasa por IAM Identity Center, federado con un proveedor de identidad.</li>
+									<li><strong>Seguridad:</strong> una cuenta que archiva los registros de CloudTrail y AWS Config, y otra de auditoría con GuardDuty, Security Hub y avisos de seguridad.</li>
+									<li><strong>Infraestructura compartida:</strong> red con Transit Gateway y VPN hacia los centros, monitorización con CloudWatch, operación con Systems Manager, copias con AWS Backup y una cuenta de emergencia (<em>breakglass</em>).</li>
+									<li><strong>Cargas de trabajo:</strong> una cuenta por proyecto en cada entorno (desarrollo, pruebas, preproducción y producción), para que los datos de un hospital nunca se mezclen con los de otro.</li>
+								</ul>
+								<p>Además del diseño técnico, el trabajo incluye aprender los manuales de usuario y de administración de OpenEMR para dar soporte funcional y técnico a los equipos de los hospitales.</p>
+
+								<h3 id="tiny-fhir-server">tiny-fhir-server: un servidor FHIR mínimo</h3>
+								<p><a href="https://github.com/mahdsip/tiny-fhir-server">tiny-fhir-server</a> es un servidor REST <strong>FHIR R4</strong> muy pequeño, escrito en Python con FastAPI.
+								Sirve los ficheros JSON que genera json-fhir-creator como si fueran un servidor FHIR estándar, de forma que cualquier aplicación compatible pueda consultarlos.</p>
+								<ul class="default">
+									<li>Lee los ficheros de una carpeta montada por WebDAV <strong>en modo solo lectura</strong>, los indexa en memoria y no escribe nada en disco. No necesita base de datos.</li>
+									<li>Cada cierto tiempo (una vez al día por defecto) vuelve a leer los ficheros nuevos o modificados, sin reiniciar. Si la carpeta aparece vacía porque se ha caído el montaje, conserva el índice anterior.</li>
+									<li>Ofrece la API FHIR habitual: <code>/fhir/metadata</code> con las capacidades del servidor, la búsqueda por tipo de recurso (<code>/fhir/Observation</code>) y la lectura por identificador, con paginación.</li>
+									<li>Todo, salvo <code>metadata</code>, exige un token Bearer.</li>
+								</ul>
+								<p>Encima de él se puede poner un servidor MCP para que un <a href="agente-local.html">agente de IA</a> consulte el historial médico con un estándar, en lugar de leer PDF sueltos.</p>
+
+								<h3 id="json-fhir-creator">json-fhir-creator: de documentos médicos a FHIR</h3>
+								<p><a href="https://github.com/mahdsip/json-fhir-creator">json-fhir-creator</a> convierte informes y analíticas (PDF, escaneos o texto) en recursos FHIR R4.
+								Usa un modelo de lenguaje para leer el documento: puede ser un modelo local con Ollama, de modo que nada sale del equipo, o Claude Haiku en Amazon Bedrock en una región de la UE.</p>
+								<p>El proceso tiene cinco pasos:</p>
+								<ul class="default">
+									<li>Extrae el texto del documento con <code>pdftotext</code>, o con OCR (Tesseract) si es un escaneo.</li>
+									<li>El modelo propone los datos en un JSON con un esquema fijo.</li>
+									<li>El código comprueba cada dato contra el texto original y descarta lo que no aparece literalmente.</li>
+									<li>Construye los recursos FHIR (<code>Observation</code>, <code>DiagnosticReport</code>, <code>MedicationStatement</code>, <code>Condition</code>…) y los valida contra R4.</li>
+									<li>Los escribe en una carpeta sincronizada, que es la que sirve tiny-fhir-server.</li>
+								</ul>
+								<p>Como se trata de información médica, el diseño desconfía del modelo a propósito:</p>
+								<ul class="default">
+									<li><strong>El modelo solo propone.</strong> Cada nombre, valor y unidad tiene que estar en el documento, con el número completo.</li>
+									<li><strong>Los números, las fechas y los códigos los pone el código</strong>, nunca el modelo. Las pruebas de laboratorio se codifican con <strong>LOINC</strong> desde una tabla verificada de 86 códigos, las unidades con <strong>UCUM</strong> y la medicación con el código <strong>ATC</strong> que devuelve la API pública CIMA de la AEMPS. Si la unidad no encaja con el código, el resultado se guarda solo como texto.</li>
+									<li><strong>Todo sale como borrador</strong> hasta que se revisa, y cada documento lleva su <code>DocumentReference</code> con la huella SHA-256 del original y un <code>Provenance</code> con el modelo que se usó.</li>
+									<li><strong>Nunca modifica ni borra un original</strong>, y escribe los ficheros de forma atómica para que el cliente de sincronización no suba ficheros a medias.</li>
+								</ul>
+								<p>El repositorio solo contiene código y plantillas. La configuración real, los documentos y los ficheros FHIR generados no se publican.</p>
+
+								<h3 id="conjunto">Cómo encajan</h3>
+								<p>Los dos últimos proyectos forman una pequeña cadena para mis propios datos de salud:</p>
+								<ul class="default">
+									<li><strong>json-fhir-creator</strong>, en el PC de trabajo, convierte los documentos en ficheros FHIR y los deja en una carpeta de Nextcloud.</li>
+									<li><strong>tiny-fhir-server</strong>, en un Raspberry Pi, monta esa carpeta en solo lectura y la expone como API FHIR R4.</li>
+									<li>Un <strong>servidor MCP</strong> opcional permite que un agente de IA haga preguntas sobre ese historial.</li>
+								</ul>
+								<p>Kailona y la Fundación Pondera responden a la misma idea desde dos escalas distintas: que una persona o un hospital puedan tener sus datos médicos en un sistema libre,
+								con estándares abiertos y sin pagar licencias.</p>
+								<a href="https://github.com/mahdsip" class="button">Ver mi GitHub</a>
+							</section>
+						</div>
+					<!-- /Content -->
+
+				</div>
+			</div>
+		</div>
+	<!-- Main -->
+
+	<!-- Footer -->
+		<div id="footer">
+			<div class="container">
+				<div class="row">
+					<div class="3u">
+						<section>
+							<ul class="style1">
+								<li><img src="../images/pics05.jpg" width="78" height="78" alt="">
+									<p>Proyecto KDE </p>
+									<a href="https://www.kde.org/">kde.org</a>
+									<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+								</li>
+							</ul>
+						</section>
+					</div>
+					<div class="3u">
+						<section>
+							<ul class="style1">
+								<li class="first"><img src="../images/debian.jpg" width="78" height="78" alt="">
+									<p>Debian</p>
+									<a href="https://www.debian.org/index.es.html">debian</a>
+									<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+								</li>
+							</ul>
+						</section>
+					</div>
+					<div class="6u">
+						<section>
+							<header>
+								<h2>Informacion de contacto</h2>
+							</header>
+							<p>mahdsip@gmail.com</p>
+							<ul class="default">
+								<li><a href="https://github.com/mahdsip">Perfil de github</a></li>
+								<li><a href="https://www.swe.siemens.com/spain/web/es/healthcare/med_innova/Pages/amivital.aspx">Proyecto AmiVital</a></li>
+								<li><a href="http://www.oasis-project.eu/">Proyecto OASIS</a></li>
+								<li><a href="http://www.fiware.org/">Proyecto Fiware</a></li>
+							</ul>
+						</section>
+					</div>
+				</div>
+			</div>
+		</div>
+	<!-- Footer -->
+
+	<!-- Copyright -->
+		<div id="copyright">
+			<div class="container">
+				Design: <a href="http://templated.co">TEMPLATED</a> Images: <a href="http://unsplash.com">Unsplash</a> (<a href="http://unsplash.com/cc0">CC0</a>)
+			</div>
+		</div>
+		<!-- Global site tag (gtag.js) - Google Analytics -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=UA-134684500-1"></script>
+		<script>
+		  window.dataLayer = window.dataLayer || [];
+		  function gtag(){dataLayer.push(arguments);}
+		  gtag('js', new Date());
+
+		  gtag('config', 'UA-134684500-1');
+		</script>
+
+	</body>
+</html>
