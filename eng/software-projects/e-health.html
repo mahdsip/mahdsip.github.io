@@ -109,6 +109,7 @@
 									<span class="byline">On this page</span>
 								</header>
 								<ul class="default">
+									<li><a href="#smart-on-fhir">SMART on FHIR</a></li>
 									<li><a href="#kailona">Kailona: lab result charts</a></li>
 									<li><a href="#pondera">Pondera Foundation: a cloud HIS</a></li>
 									<li><a href="#tiny-fhir-server">tiny-fhir-server</a></li>
@@ -123,6 +124,8 @@
 								</header>
 								<ul class="default">
 									<li><a href="index.html">Back to Software Projects</a></li>
+									<li><a href="https://github.com/mahdsip/smart-on-fhir-tutorial">SMART on FHIR (my version)</a></li>
+									<li><a href="https://smarthealthit.org/">SMART Health IT</a></li>
 									<li><a href="https://github.com/Kailona/ehr">Kailona EHR</a></li>
 									<li><a href="https://github.com/Kailona/ehr/pull/107">Laboratory plugin (PR #107)</a></li>
 									<li><a href="https://fundacionpondera.org/">Pondera Foundation</a></li>
@@ -146,8 +149,22 @@
 								</header>
 								<p><a href="#" class="image full natural"><img src="../../images/e-health.svg" alt="e-health: health records, FHIR and lab results"></a></p>
 								<p>A large part of my career has revolved around medical data: integrating it, analysing it and getting it to the people who need it.
-								This section brings together four digital health projects that I have worked on or built.
+								This section brings together five digital health projects that I have worked on or built.
 								They all share one thing: they use free software and open standards, above all <strong>HL7 FHIR</strong>, so health data is not locked inside one particular program.</p>
+
+								<h3 id="smart-on-fhir">SMART on FHIR: an app that reads the hospital health record</h3>
+								<p><a href="https://smarthealthit.org/">SMART on FHIR</a> is a standard for building apps that plug into an electronic health record system.
+								The app is launched from the hospital's own system, authenticates with OAuth2 and can only read the data it is allowed to, through the FHIR API.
+								That way the same app works on any compatible system, without custom integrations.</p>
+								<p>In 2017 I followed the <a href="https://github.com/cerner/smart-on-fhir-tutorial">Cerner tutorial</a> and published <a href="https://github.com/mahdsip/smart-on-fhir-tutorial">my own version</a>:</p>
+								<ul class="default">
+									<li>I registered the app in the Cerner developer console and configured it with its client id and the permissions it asks for (<code>patient/Patient.read</code> and <code>patient/Observation.read</code>).</li>
+									<li>The app requests authorisation with <code>FHIR.oauth2.authorize</code> and, once the system grants it, reads the patient and their observations.</li>
+									<li>It looks up observations by their <strong>LOINC</strong> code and shows name, gender and date of birth, height, systolic and diastolic blood pressure, and HDL and LDL cholesterol.</li>
+									<li>It was tested against the Cerner sandbox, with fictitious patients.</li>
+								</ul>
+								<p>The app and the tutorial are published on <a href="https://mahdsip.github.io/smart-on-fhir-tutorial/">my GitHub Pages</a>.
+								It was my first hands-on contact with FHIR, and the same idea of reading data by LOINC code through a standard API comes back in the projects that follow.</p>
 
 								<h3 id="kailona">Kailona: lab result charts in a health record on Nextcloud</h3>
 								<p><a href="https://github.com/Kailona/ehr">Kailona EHR</a> is a personal electronic health record app that runs inside <a href="nextcloud.html">Nextcloud</a>.

@@ -109,6 +109,7 @@
 									<span class="byline">En esta página</span>
 								</header>
 								<ul class="default">
+									<li><a href="#smart-on-fhir">SMART on FHIR</a></li>
 									<li><a href="#kailona">Kailona: gráficas de analíticas</a></li>
 									<li><a href="#pondera">Fundación Pondera: HIS en la nube</a></li>
 									<li><a href="#tiny-fhir-server">tiny-fhir-server</a></li>
@@ -123,6 +124,8 @@
 								</header>
 								<ul class="default">
 									<li><a href="index.html">Volver a Proyectos de Software</a></li>
+									<li><a href="https://github.com/mahdsip/smart-on-fhir-tutorial">SMART on FHIR (mi versión)</a></li>
+									<li><a href="https://smarthealthit.org/">SMART Health IT</a></li>
 									<li><a href="https://github.com/Kailona/ehr">Kailona EHR</a></li>
 									<li><a href="https://github.com/Kailona/ehr/pull/107">Plugin de laboratorio (PR #107)</a></li>
 									<li><a href="https://fundacionpondera.org/">Fundación Pondera</a></li>
@@ -146,8 +149,22 @@
 								</header>
 								<p><a href="#" class="image full natural"><img src="../images/e-health.svg" alt="e-health: historia clínica, FHIR y analíticas"></a></p>
 								<p>Buena parte de mi carrera ha girado alrededor de los datos médicos: integrarlos, explotarlos y ponerlos al servicio de quien los necesita.
-								En esta sección reúno cuatro proyectos de sanidad digital en los que he participado o que he desarrollado.
+								En esta sección reúno cinco proyectos de sanidad digital en los que he participado o que he desarrollado.
 								Todos tienen algo en común: usan software libre y estándares abiertos, sobre todo <strong>HL7 FHIR</strong>, para que los datos de salud no queden encerrados en un programa concreto.</p>
+
+								<h3 id="smart-on-fhir">SMART on FHIR: una app que lee la historia clínica del hospital</h3>
+								<p><a href="https://smarthealthit.org/">SMART on FHIR</a> es un estándar para crear aplicaciones que se integran dentro de un sistema de historia clínica.
+								La app se lanza desde el propio sistema del hospital, se autentica con OAuth2 y solo puede leer los datos que se le permiten, a través de la API FHIR.
+								Así una misma aplicación funciona en cualquier sistema compatible, sin integraciones a medida.</p>
+								<p>En 2017 seguí el <a href="https://github.com/cerner/smart-on-fhir-tutorial">tutorial de Cerner</a> y publiqué <a href="https://github.com/mahdsip/smart-on-fhir-tutorial">mi propia versión</a>:</p>
+								<ul class="default">
+									<li>Registré la app en la consola de desarrolladores de Cerner y la configuré con su identificador de cliente y los permisos que pide (<code>patient/Patient.read</code> y <code>patient/Observation.read</code>).</li>
+									<li>La app pide autorización con <code>FHIR.oauth2.authorize</code> y, cuando el sistema la concede, lee el paciente y sus observaciones.</li>
+									<li>Busca las observaciones por su código <strong>LOINC</strong> y muestra nombre, sexo y fecha de nacimiento, talla, tensión arterial sistólica y diastólica, y colesterol HDL y LDL.</li>
+									<li>Se probó contra el entorno de pruebas (<em>sandbox</em>) de Cerner, con pacientes ficticios.</li>
+								</ul>
+								<p>La app y el tutorial están publicados en <a href="https://mahdsip.github.io/smart-on-fhir-tutorial/">mi GitHub Pages</a>.
+								Fue mi primer contacto práctico con FHIR, y la misma idea de leer datos con códigos LOINC por una API estándar es la que reaparece en los proyectos siguientes.</p>
 
 								<h3 id="kailona">Kailona: gráficas de analíticas en una historia clínica sobre Nextcloud</h3>
 								<p><a href="https://github.com/Kailona/ehr">Kailona EHR</a> es una aplicación de historia clínica electrónica personal que funciona dentro de <a href="nextcloud.html">Nextcloud</a>.
