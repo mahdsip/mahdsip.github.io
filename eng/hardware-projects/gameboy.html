@@ -1,0 +1,233 @@
+<!DOCTYPE HTML>
+<!--
+	Monochromed by TEMPLATED
+    templated.co @templatedco
+    Released for free under the Creative Commons Attribution 3.0 license (templated.co/license)
+-->
+<html>
+	<head>
+		<title>A Game Boy with a Raspberry Pi - Miguel Angel Huerta's Blog</title>
+		<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+		<meta name="description" content="A Raspberry Pi Zero W running RetroPie inside a Game Boy case to play the Nintendo handheld games again." />
+		<meta name="keywords" content="Game Boy, Raspberry Pi Zero W, RetroPie, emulation, handheld, retro games" />
+		<link href='http://fonts.googleapis.com/css?family=Oxygen:400,300,700' rel='stylesheet' type='text/css'>
+		<!--[if lte IE 8]><script src="../../js/html5shiv.js"></script><![endif]-->
+        <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
+		<script src="../../js/skel.min.js"></script>
+		<script src="../../js/skel-panels.min.js"></script>
+		<script src="../../js/init-subfolder2.js"></script>
+		<noscript>
+			<link rel="stylesheet" href="../../css/skel-noscript.css" />
+			<link rel="stylesheet" href="../../css/style.css" />
+		</noscript>
+		<!--[if lte IE 8]><link rel="stylesheet" href="../../css/ie/v8.css" /><![endif]-->
+		<!--[if lte IE 9]><link rel="stylesheet" href="../../css/ie/v9.css" /><![endif]-->
+		<style>
+			.data-table {
+				width: 100%;
+				border-collapse: collapse;
+				margin-bottom: 2em;
+				font-size: 0.9em;
+			}
+			.data-table th {
+				background: #131313;
+				color: #fff;
+				padding: 0.6em 1em;
+				text-align: left;
+			}
+			.data-table td {
+				padding: 0.6em 1em;
+				border-bottom: 1px solid #e0e0e0;
+				vertical-align: top;
+			}
+			.data-table tr:nth-child(even) td {
+				background: #f7f7f7;
+			}
+			pre.diagram {
+				background: #f4f4f4;
+				border-left: 4px solid #131313;
+				padding: 1em 1.2em;
+				margin: 1.5em 0;
+				overflow-x: auto;
+				font-family: monospace;
+				font-size: 0.85em;
+				line-height: 1.5em;
+				white-space: pre;
+			}
+			code {
+				font-family: monospace;
+				background: #f4f4f4;
+				padding: 0 0.3em;
+			}
+			blockquote {
+				border-left: 4px solid #131313;
+				margin: 1.5em 0;
+				padding: 0.5em 1.5em;
+				color: #555;
+				font-style: italic;
+			}
+		</style>
+	</head>
+	<body>
+
+	<!-- Header -->
+		<div id="header">
+			<div class="container">
+
+				<!-- Logo -->
+					<div id="logo">
+						<h1><a href="../index.html">Miguel Angel Huerta's Blog</a></h1>
+						<span>Design by TEMPLATED</span>
+						<span><a href="../../hardware-projects/gameboy.html">Español</a></span>
+					</div>
+
+				<!-- Nav -->
+					<nav id="nav">
+						<ul>
+							<li><a href="../index.html">Homepage</a></li>
+							<li class="active"><a href="index.html">Hardware Projects</a></li>
+							<li><a href="../software-projects/index.html">Software Projects</a></li>
+							<li><a href="../ai-data/index.html">AI & Data</a></li>
+							<li><a href="../vida/index.html">Life</a></li>
+						</ul>
+					</nav>
+
+			</div>
+		</div>
+	<!-- Header -->
+
+	<!-- Main -->
+		<div id="main">
+			<div class="container">
+				<div class="row">
+
+					<!-- Sidebar -->
+						<div id="sidebar" class="4u">
+							<section>
+								<header>
+									<h2>Links</h2>
+									<span class="byline">Project links</span>
+								</header>
+								<ul class="default">
+									<li><a href="index.html">Back to Hardware Projects</a></li>
+									<li><a href="retropie-nintendo.html">RetroPie in a Nintendo case</a></li>
+									<li><a href="https://retropie.org.uk/">RetroPie</a></li>
+								</ul>
+							</section>
+						</div>
+					<!-- Sidebar -->
+					<!-- Content -->
+						<div id="content" class="8u skel-cell-important">
+							<section>
+								<header>
+									<h2>A Game Boy with a Raspberry Pi</h2>
+									<span class="byline">A Raspberry Pi Zero W running RetroPie inside a Game Boy case, to play Nintendo's handheld games again</span>
+								</header>
+								<figure style="margin: 0 0 1.5em 0;">
+									<img src="../../images/gameboy-pi.svg" alt="Diagram of a handheld console with a Raspberry Pi Zero W inside" style="width:100%; height:auto;" />
+									<figcaption style="font-size:0.85em; color:#888; margin-top:0.4em; font-style:italic;">A Raspberry Pi Zero W inside a Game Boy case.</figcaption>
+								</figure>
+								<!-- TODO: photo of the finished Game Boy, inside and out -->
+								<p>After building <a href="retropie-nintendo.html">a retro console with a Raspberry Pi 2</a>, a handheld was still on my list. Nintendo's <strong>Game Boy</strong> (1989) is one of the best-loved machines ever made,
+								and with a Raspberry Pi Zero W, RetroPie and a case you can have one that works like the original.</p>
+								<h3>Why I built it</h3>
+								<ul class="default">
+									<li>To have a <strong>portable</strong> console, with a battery, that you can pick up and use without cables.</li>
+									<li>To play Game Boy games, and play them in a real case.</li>
+									<li>To learn how a small board is put together with a screen, buttons and a battery.</li>
+								</ul>
+								<h3>The hardware</h3>
+								<table class="data-table">
+									<tr><th>Part</th><th>What it does</th></tr>
+									<tr><td><strong>Raspberry Pi Zero W</strong></td><td>The board, the smallest in the family. The W version includes Wi-Fi and Bluetooth, useful for controllers, for copying games and for updating without opening the console.</td></tr>
+									<tr><td><strong>RetroPie</strong></td><td>The emulation system, the same one I use in the <a href="retropie-nintendo.html">Nintendo console</a>, with the EmulationStation menu.</td></tr>
+									<tr><td><strong>Game Boy case</strong></td><td>The look and shape of the original console.</td></tr>
+									<tr><td><strong>Screen, buttons and battery</strong></td><td>What turns the board into a handheld console.</td></tr>
+								</table>
+								<!-- TODO: case, screen (size and connection), how you wired the buttons, battery and its charging circuit, speaker -->
+								<h3>Key concept: why such a small board is enough</h3>
+								<p>The original Game Boy had a processor of about 4 MHz, just a few kilobytes of memory and a 160×144 pixel screen with four shades of green. Emulating a machine like that asks very little of a Raspberry Pi,
+								much less than a 16-bit console. That is why a small board is enough: the hardest part is not processing power but <strong>power supply</strong> and <strong>space</strong> inside such a small case.</p>
+								<h3>The software</h3>
+								<p>As with the Nintendo home console, the base is <strong>RetroPie</strong>, with one emulator per system. The systems a Game Boy covers are Game Boy, Game Boy Color and Game Boy Advance, although the last one needs quite a bit more.</p>
+								<!-- TODO: emulator (gambatte, mgba...), how it boots straight into the game, how it shuts down -->
+								<h3>The games</h3>
+								<p>The Game Boy games have not been added to the pidata collection yet: there are none in the <code>gb</code>, <code>gbc</code> or <code>gba</code> folders. This is where I will list the ones I loved most.</p>
+								<!-- TODO: list of your favourite Game Boy games with your memories -->
+								<h3>Problems I ran into</h3>
+								<!-- TODO: your real problems: the battery, the sound, heat, the screen, fitting it into the case... -->
+								<h3>Result and next steps</h3>
+								<!-- TODO: how it turned out and what you would improve -->
+								<p>A retro handheld is a good project for learning how a board, a screen, a battery and buttons come together piece by piece.</p>
+							</section>
+						</div>
+					<!-- /Content -->
+
+				</div>
+			</div>
+		</div>
+	<!-- Main -->
+
+	<!-- Footer -->
+		<div id="footer">
+			<div class="container">
+				<div class="row">
+					<div class="3u">
+						<section>
+							<ul class="style1">
+								<li><img src="../../images/pics05.jpg" width="78" height="78" alt="">
+									<p>KDE Project</p>
+									<a href="https://www.kde.org/">kde.org</a>
+									<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+								</li>
+							</ul>
+						</section>
+					</div>
+					<div class="3u">
+						<section>
+							<ul class="style1">
+								<li class="first"><img src="../../images/debian.jpg" width="78" height="78" alt="">
+									<p>Debian</p>
+									<a href="https://www.debian.org/index.es.html">debian</a>
+									<p class="posted">August 11, 2014  |  (10 )  Comments</p>
+								</li>
+							</ul>
+						</section>
+					</div>
+					<div class="6u">
+						<section>
+							<header>
+								<h2>Contact Information</h2>
+							</header>
+							<p>mahdsip@gmail.com</p>
+							<ul class="default">
+								<li><a href="https://github.com/mahdsip">Github Profile</a></li>
+								<li><a href="https://www.swe.siemens.com/spain/web/es/healthcare/med_innova/Pages/amivital.aspx">AmiVital Project</a></li>
+								<li><a href="http://www.oasis-project.eu/">OASIS Project</a></li>
+								<li><a href="http://www.fiware.org/">Fiware Project</a></li>
+							</ul>
+						</section>
+					</div>
+				</div>
+			</div>
+		</div>
+	<!-- Footer -->
+
+	<!-- Copyright -->
+		<div id="copyright">
+			<div class="container">
+				Design: <a href="http://templated.co">TEMPLATED</a> Images: <a href="http://unsplash.com">Unsplash</a> (<a href="http://unsplash.com/cc0">CC0</a>)
+			</div>
+		</div>
+		<!-- Global site tag (gtag.js) - Google Analytics -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=UA-134684500-1"></script>
+		<script>
+		  window.dataLayer = window.dataLayer || [];
+		  function gtag(){dataLayer.push(arguments);}
+		  gtag('js', new Date());
+
+		  gtag('config', 'UA-134684500-1');
+		</script>
+
+	</body>
+</html>
