@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" role="img" aria-label="Familia: zona privada">
+  <rect width="600" height="340" rx="18" fill="#22301f"/>
+  <g stroke="#cfe3b4" stroke-width="5" fill="none" stroke-linecap="round">
+    <path d="M300 290 V200"/>
+    <path d="M300 200 L210 150 M300 200 L390 150"/>
+    <path d="M210 150 L160 100 M210 150 L250 100 M390 150 L350 100 M390 150 L440 100"/>
+  </g>
+  <g fill="#cfe3b4">
+    <circle cx="300" cy="296" r="16"/>
+    <circle cx="210" cy="150" r="14"/><circle cx="390" cy="150" r="14"/>
+    <circle cx="160" cy="96" r="12"/><circle cx="250" cy="96" r="12"/><circle cx="350" cy="96" r="12"/><circle cx="440" cy="96" r="12"/>
+  </g>
+  <g transform="translate(470 190)">
+    <path d="M18 40 V24 Q18 4 38 4 Q58 4 58 24 V40" fill="none" stroke="#ffffff" stroke-width="8"/>
+    <rect x="4" y="40" width="68" height="56" rx="10" fill="#e8463c"/>
+    <circle cx="38" cy="64" r="7" fill="#fff"/><rect x="35" y="66" width="6" height="16" rx="3" fill="#fff"/>
+  </g>
+</svg>

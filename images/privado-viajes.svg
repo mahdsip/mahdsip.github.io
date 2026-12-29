@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" role="img" aria-label="Viajes: zona privada">
+  <rect width="600" height="340" rx="18" fill="#1d2b36"/>
+  <path d="M0 270 Q150 230 300 262 T600 250 V340 H0Z" fill="#24384a"/>
+  <g fill="none" stroke="#f4d58d" stroke-width="6" stroke-linejoin="round">
+    <rect x="200" y="110" width="200" height="140" rx="16" fill="#2c4256"/>
+    <path d="M255 110 V88 Q255 76 267 76 H333 Q345 76 345 88 V110"/>
+    <path d="M200 160 H400"/>
+  </g>
+  <circle cx="232" cy="262" r="9" fill="#f4d58d"/><circle cx="368" cy="262" r="9" fill="#f4d58d"/>
+  <g transform="translate(420 150)">
+    <path d="M18 40 V24 Q18 4 38 4 Q58 4 58 24 V40" fill="none" stroke="#ffffff" stroke-width="8"/>
+    <rect x="4" y="40" width="68" height="56" rx="10" fill="#e8463c"/>
+    <circle cx="38" cy="64" r="7" fill="#fff"/><rect x="35" y="66" width="6" height="16" rx="3" fill="#fff"/>
+  </g>
+</svg>
