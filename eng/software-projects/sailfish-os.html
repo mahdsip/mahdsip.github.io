@@ -27,6 +27,8 @@ Monochromed by TEMPLATED
 .data-table th { background: #131313; color: #fff; padding: 0.6em 1em; text-align: left; }
 .data-table td { padding: 0.6em 1em; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
 .data-table tr:nth-child(even) td { background: #f7f7f7; }
+pre.cmd { background: #f4f4f4; border-left: 4px solid #131313; padding: 1em 1.2em; margin: 1.5em 0; overflow-x: auto; font-family: monospace; font-size: 0.85em; line-height: 1.5em; white-space: pre; }
+code { font-family: monospace; background: #f4f4f4; padding: 0 0.3em; }
 </style>
 </head>
 <body>
@@ -77,8 +79,12 @@ Monochromed by TEMPLATED
 <li><a href="#giro">The 2011 turn</a></li>
 <li><a href="#sailfish">Sailfish OS, the heir of MeeGo</a></li>
 <li><a href="#xa2">My Xperia XA2</a></li>
+<li><a href="#ssh">Managing the phone over SSH</a></li>
+<li><a href="#repositorios">Repositories: Jolla, OpenRepos, Chum</a></li>
+<li><a href="#actualizaciones">Updating without breaking anything</a></li>
+<li><a href="#coche">The car over Bluetooth</a></li>
 <li><a href="#nextcloud">Integration with Nextcloud</a></li>
-<li><a href="#pinewatch">PineWatch pairing</a></li>
+<li><a href="#pinewatch">PineWatch and Amazfish</a></li>
 <li><a href="#fuentes">Sources</a></li>
 </ul>
 </section>
@@ -94,6 +100,10 @@ Monochromed by TEMPLATED
 <li><a href="nextcloud.html">Nextcloud at home</a></li>
 <li><a href="https://sailfishos.org/">Sailfish OS</a></li>
 <li><a href="https://jolla.com/">Jolla</a></li>
+<li><a href="https://sailfishos-chum.github.io/">Chum, the community repository</a></li>
+<li><a href="https://sailfishos-chum.github.io/apps/harbour-amazfish/">Amazfish on Chum</a></li>
+<li><a href="https://docs.sailfishos.org/Reference/Sailfish_OS_Cheat_Sheet/">Sailfish OS cheat sheet</a></li>
+<li><a href="https://docs.sailfishos.org/Support/Help_Articles/Enabling_Developer_Mode/">Enabling developer mode</a></li>
 <li><a href="https://docs.sailfishos.org/Support/Supported_Devices/">Devices supported by Sailfish OS</a></li>
 <li><a href="https://docs.sailfishos.org/Support/Releases/">Sailfish OS releases</a></li>
 <li><a href="https://en.wikipedia.org/wiki/Nokia_N9">Nokia N9 (Wikipedia)</a></li>
@@ -183,10 +193,132 @@ and Europe, which with Nokia had a system of its own, was left without one.</p>
 </table>
 <p>Sailfish releases are named after places in Finland. The current one, 5.2, is called <em>Finlayson</em>.</p>
 
+<p>The community even ported Sailfish OS 1.0.2 to the Nokia N9 itself, as CODeRUS, one of its veteran developers, tells in <a href="https://forum.sailfishos.org/t/sailfish-community-news-29th-july-coderus-interview/7439">this interview</a>.</p>
+
 <h3 id="xa2">My Sony Xperia XA2 with Sailfish OS</h3>
 <p>I run Sailfish OS on a <strong>Sony Xperia XA2</strong>, a 2018 phone that has been officially supported by Sailfish X since version 3.0, released in November 2018. Sony stopped updating the original Android on the XA2 years ago,
 but Sailfish OS keeps updating this phone: the latest version, <strong>5.2 (Finlayson)</strong>, came out in 2026 and is also available for the XA2. AppSupport also lets it run Android applications.</p>
 <p>A 2018 phone with a 2026 system, and a direct heir of the N9 I fell in love with more than ten years ago.</p>
+
+<h3 id="ssh">Managing the phone over SSH</h3>
+<p>Sailfish OS is Linux with its own interface, and with developer mode turned on I can work on the phone from my computer's terminal. I use it to install packages, add repositories, copy files and fix things the interface won't let me do.</p>
+<p>The phone needs some preparation before connecting:</p>
+<ul class="default">
+<li>Turn on developer mode in <em>Settings › Developer tools</em>.</li>
+<li>Set a password under <em>Remote connection</em>, on that same screen. It is the one SSH asks for.</li>
+<li>Use the right user: <code>defaultuser</code> since Sailfish OS 3.4. In earlier versions it was called <code>nemo</code>.</li>
+</ul>
+<p>I can connect over Wi-Fi, with the phone and the computer on the same network, or over a USB cable. In the examples I write <code>&lt;PHONE-IP&gt;</code> because I don't publish addresses from my network. The IP for the USB connection is shown by the phone itself on the developer tools screen.</p>
+<pre class="cmd"># Over Wi-Fi
+ssh defaultuser@&lt;PHONE-IP&gt;
+
+# Over a USB cable
+ssh defaultuser@&lt;PHONE-USB-IP&gt;
+
+# Before Sailfish OS 3.4 the user was nemo
+ssh nemo@&lt;PHONE-IP&gt;
+
+# Become root to install things (asks for a password)
+devel-su</pre>
+<p>Once inside, these are the commands I use most. One detail: <code>wget</code> is not installed, so I download with <code>curl</code>.</p>
+<pre class="cmd"># Download a file (there is no wget, use curl)
+curl https://example.org/file.rpm --output file.rpm
+
+# Refresh the package lists (the equivalent of apt-get update)
+devel-su pkcon refresh
+
+# Install a package, for example an editor
+devel-su pkcon install nano
+
+# Install a downloaded RPM file
+devel-su pkcon install-local file.rpm
+
+# From the computer: copy a folder to the Android apps storage
+# (in my case, the WhatsApp one)
+scp -r folder defaultuser@&lt;PHONE-IP&gt;:"/home/defaultuser/android_storage"</pre>
+<p>A security tip: as soon as you can, copy your public key with <code>ssh-copy-id defaultuser@&lt;PHONE-IP&gt;</code> and connect with a key instead of a password.</p>
+
+<h3 id="repositorios">Repositories: Jolla Store, OpenRepos and Chum</h3>
+<p>Besides Jolla's store, on Sailfish OS I can install software from two community repositories. They are three different sources, and it helps to know what each one guarantees:</p>
+<table class="data-table">
+<tr><th>Repository</th><th>Who maintains it</th><th>What to know</th></tr>
+<tr><td><strong>Jolla Store</strong></td><td>Jolla</td><td>Jolla runs security checks on the store's applications before publishing them. It is the most controlled option.</td></tr>
+<tr><td><strong>OpenRepos</strong></td><td>The community</td><td>Anyone can upload RPM files to install, without having to provide the code or an open source repository. There is no review, so I only install from developers I trust.</td></tr>
+<tr><td><strong>Chum</strong> (SailfishOS:Chum)</td><td>The community</td><td>All packages come from open source repositories and are built on Jolla's open build server (OBS, <em>Open Build Service</em>), so you can check where each one comes from.</td></tr>
+</table>
+<p>For OpenRepos there is also an application, Storeman, that does the same without a terminal.
+These are the commands to manage repositories from the command line. They must be run as root:</p>
+<pre class="cmd"># List the repositories, enabled and disabled
+devel-su ssu lr
+
+# Add an OpenRepos repository (ar = addrepo)
+# AUTHOR_NAME is the developer's user name on OpenRepos
+devel-su ssu ar openrepos_AUTHOR_NAME https://sailfish.openrepos.net/AUTHOR_NAME/personal/main
+
+# Enable, disable or remove a repository by its name
+devel-su ssu er NAME
+devel-su ssu dr NAME
+devel-su ssu rr NAME
+
+# Refresh the package lists
+devel-su ssu ur
+devel-su pkcon refresh</pre>
+<p>For Chum there are two ways. The easiest is to install its application, <em>SailfishOS:Chum GUI</em>, through the installer the project publishes, which picks the right repository for your version and your processor.
+The other is to add the repository by hand, which is how I documented it. The repository folder carries the Sailfish OS version and the processor architecture, and it has to match the phone's. My XA2 is <code>armv7hl</code>, 32-bit.</p>
+<pre class="cmd"># Option 1: install the Chum installer RPM
+# (downloaded from the project's page, for your version and architecture)
+curl &lt;CHUM-RPM-URL&gt; --output chum.rpm
+devel-su pkcon install-local chum.rpm
+devel-su pkcon refresh
+
+# Option 2: add the repository by hand (example for 4.2.0.21 on armv7hl)
+# the repository name is up to you
+devel-su ssu ar sailfishos-chum https://repo.sailfishos.org/obs/sailfishos:/chum/4.2.0.21_armv7hl/
+devel-su ssu er sailfishos-chum
+devel-su pkcon refresh</pre>
+<p>Since Sailfish OS 4.6 and 5.0, according to the community itself, you don't need to (and shouldn't) configure Chum by hand: the installer takes care of it.
+To get to know the people behind these projects, the <a href="https://forum.sailfishos.org/t/sailfish-community-news-29th-july-coderus-interview/7439">Sailfish community news</a> include an interview with CODeRUS, a veteran community developer.</p>
+
+<h3 id="actualizaciones">Updating without breaking anything</h3>
+<p>Third-party repositories have a catch. In the first Sailfish OS versions I used, I had to <strong>turn them off by hand before updating</strong>: otherwise the updater pulled in dependencies that were incompatible with the new version and the update failed.
+From version 4 on, the updater itself disables unofficial repositories as part of the process, and the community confirms it. That fixes the problem, but it has a consequence: <strong>after every update you have to enable them again by hand</strong>, for example the Chum one so you can update Amazfish.</p>
+<pre class="cmd"># After updating from Settings › Sailfish OS updates:
+
+# 1. See which ones were left disabled
+devel-su ssu lr
+
+# 2. Enable the ones I want again (the name is the one ssu lr shows)
+devel-su ssu er sailfishos-chum
+
+# 3. Refresh the package lists
+devel-su ssu ur
+devel-su pkcon refresh</pre>
+<p>A few rules worth following:</p>
+<ul class="default">
+<li>Update the system from the phone's Settings rather than from the command line, which is what the community recommends, and first check with <code>ssu lr</code> which repositories are active.</li>
+<li>Enable only the repositories you need and watch what you install, because a third-party package is installed with root permissions.</li>
+<li>If a third-party repository gives errors when refreshing or blocks an update, disable or remove it with <code>ssu dr</code> or <code>ssu rr</code>.</li>
+<li>Never override the system's global repositories, such as <code>adaptation-common</code>. The official guide warns that this breaks updates.</li>
+</ul>
+
+<h3 id="coche">Connecting the car over Bluetooth with BlueZ 5</h3>
+<p>My car would not pair from Sailfish OS's normal interface. The phone asked for a code, and when I entered it, it didn't work. I solved it by pairing from the command line with the <strong>BlueZ 5</strong> tools, the Linux Bluetooth stack the system runs on.
+With <code>bluetoothctl</code> pairing is done step by step, and it avoids the default PIN, 0000.</p>
+<pre class="cmd"># Install the BlueZ 5 tools
+devel-su
+pkcon install bluez5-tools
+
+# Enter the tool
+bluetoothctl
+
+# Inside bluetoothctl:
+scan on                        # starts listing the visible devices
+info XX:XX:XX:XX:XX:XX         # check it is the device I'm after
+pair XX:XX:XX:XX:XX:XX         # pair
+trust XX:XX:XX:XX:XX:XX        # optional: allow automatic connections
+connect XX:XX:XX:XX:XX:XX      # test the connection
+quit</pre>
+<p><code>XX:XX:XX:XX:XX:XX</code> is the car's Bluetooth address, which shows up in the list that scrolls by after <code>scan on</code>. With <code>info</code> I check it is the right device before pairing.</p>
 
 <h3 id="nextcloud">Integration with Nextcloud</h3>
 <p>I've set up my Xperia to sync with my <a href="nextcloud.html">Nextcloud</a> server:</p>
@@ -197,11 +329,29 @@ but Sailfish OS keeps updating this phone: the latest version, <strong>5.2 (Finl
 <li>Notes and tasks</li>
 </ul>
 
-<h3 id="pinewatch">PineWatch pairing</h3>
-<p>I've paired my Xperia with my <strong>PineWatch</strong> running <a href="infintime-os.html">InfiniTime OS</a>.</p>
+<h3 id="pinewatch">PineWatch pairing and Amazfish</h3>
+<p>I've paired my Xperia with my <strong>PineWatch</strong> running <a href="infintime-os.html">InfiniTime OS</a>. To control the watch from the phone I use <strong>Amazfish</strong>, a Sailfish OS application that works as a companion for watches like mine.
+I install it from the Chum repository, with the commands I've already explained.</p>
+<pre class="cmd"># 1. Install the Chum repository (by downloading its RPM)
+devel-su pkcon install-local chum.rpm
+
+# 2. Refresh the package lists
+devel-su pkcon refresh
+
+# 3. Install Amazfish
+devel-su pkcon install harbour-amazfish</pre>
+<p>Since the updater disables unofficial repositories, after every Sailfish OS update I have to enable the Chum one again by hand (<code>ssu er</code>) before I can update Amazfish. It is one extra step, but in return the system updates without problems.</p>
+<p>There is a page for <a href="https://sailfishos-chum.github.io/apps/harbour-amazfish/">Amazfish on Chum</a>, with its changelog and the downloads for each architecture.</p>
 
 <h3 id="fuentes">Sources</h3>
 <ul class="default">
+<li><a href="https://docs.sailfishos.org/Reference/Sailfish_OS_Cheat_Sheet/">Sailfish OS: cheat sheet (ssu, pkcon, devel-su)</a></li>
+<li><a href="https://docs.sailfishos.org/Support/Help_Articles/Enabling_Developer_Mode/">Sailfish OS: enabling developer mode</a></li>
+<li><a href="https://docs.sailfishos.org/Support/Help_Articles/SSH_and_SCP/SSH_and_SCP_Windows/">Sailfish OS: connecting over SSH and SCP</a></li>
+<li><a href="https://sailfishos-chum.github.io/">SailfishOS:Chum, the community repository</a></li>
+<li><a href="https://forum.sailfishos.org/t/announcing-sailfishos-chum/7381">Sailfish OS forum: announcing SailfishOS:Chum</a></li>
+<li><a href="https://forum.sailfishos.org/t/how-to-install-chum/21426">Sailfish OS forum: how to install Chum</a></li>
+<li><a href="https://forum.sailfishos.org/t/sailfish-community-news-29th-july-coderus-interview/7439">Sailfish community news: CODeRUS interview</a></li>
 <li><a href="https://www.theguardian.com/technology/2011/jan/31/android-symbian-smartphone-sales">The Guardian: Android overtakes Symbian in smartphone sales (Canalys, Q4 2010)</a></li>
 <li><a href="https://www.theguardian.com/technology/blog/2011/feb/09/nokia-burning-platform-memo-elop">The Guardian: Stephen Elop's "burning platform" memo</a></li>
 <li><a href="https://arstechnica.com/information-technology/2010/02/symbian-foundation-opens-platform-still-has-work-to-do/">Ars Technica: the Symbian Foundation opens up the Symbian source code</a></li>
