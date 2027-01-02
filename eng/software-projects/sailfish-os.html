@@ -35,6 +35,7 @@ code { font-family: monospace; background: #f4f4f4; padding: 0 0.3em; }
 .fotos img, figure.foto img { display: block; width: 100%; height: auto; border-radius: 6px; }
 figure.foto { margin: 1.5em auto; max-width: 420px; }
 .fotos figcaption, figure.foto figcaption { font-size: 0.8em; color: #888; font-style: italic; text-align: center; margin-top: 0.4em; line-height: 1.4em; }
+.fotos.ancho figure { flex: 0 1 290px; }
 </style>
 </head>
 <body>
@@ -153,12 +154,15 @@ My opinion is that its differentiating value was the touchscreen and the Apple e
 <table class="data-table">
 <tr><th>Device</th><th>Year</th><th>System</th><th>What I remember</th></tr>
 <tr><td><strong>Nokia N95</strong></td><td>2007</td><td>Symbian (S60)</td><td>A phone that was a camera, a GPS and a pocket computer all at once.</td></tr>
-<tr><td><strong>Nokia N810</strong></td><td>2007</td><td>Maemo (Linux)</td><td>An Internet tablet with a touchscreen, a slide-out keyboard, Wi-Fi and GPS, but no SIM. I connected it to my phone over Bluetooth to make calls. I had it to try out the system.</td></tr>
+<tr><td><strong>Nokia N810</strong></td><td>2007</td><td>Maemo (Linux)</td><td>An Internet tablet with a touchscreen, a slide-out keyboard, Wi-Fi and GPS, but no SIM. I connected it to my phone over Bluetooth to make calls. I had it to try out the system and installed a community version on it.</td></tr>
 <tr><td><strong>Nokia N97</strong></td><td>2009</td><td>Symbian (S60 5th Edition)</td><td>A touchscreen with a full slide-out keyboard. A Symbian designed for keys to which touch had been added, and it showed.</td></tr>
-<tr><td><strong>Nokia N9</strong></td><td>2011</td><td>MeeGo (Harmattan)</td><td>The phone I fell in love with.</td></tr>
+<tr><td><strong>Nokia N9</strong></td><td>2011</td><td>MeeGo (Harmattan)</td><td>The phone I fell in love with. Mine runs Nokia's official version, PR1.3.</td></tr>
 </table>
-<p>The N810 was my first contact with <strong>Maemo</strong>, the Linux system Nokia used on its tablets from the N770 in 2005. It was real Linux, with a terminal and packages, on a device that fitted in your hand.</p>
-<figure class="foto"><a href="../../images/nokia-n810.jpg"><img src="../../images/nokia-n810.jpg" alt="Nokia N810 with the slide-out keyboard open and its case" /></a><figcaption>My Nokia N810 with the slide-out keyboard open and its Nokia case.</figcaption></figure>
+<p>The N810 was my first contact with <strong>Maemo</strong>, the Linux system Nokia used on its tablets from the N770 in 2005. It was real Linux, with a terminal and packages, on a device that fitted in your hand. Since it was open software, I could install a community version of the system on it.</p>
+<div class="fotos ancho">
+<figure><a href="../../images/nokia-n810.jpg"><img src="../../images/nokia-n810.jpg" alt="Nokia N810 with the slide-out keyboard open and its case" /></a><figcaption>My Nokia N810 with the slide-out keyboard open and its Nokia case.</figcaption></figure>
+<figure><a href="../../images/nokia-n810-maemo.jpg"><img src="../../images/nokia-n810-maemo.jpg" alt="Nokia N810 with the screen on, showing Maemo and its Mozilla-based browser" /></a><figcaption>The N810 with its screen on: Maemo and its Mozilla-based browser.</figcaption></figure>
+</div>
 
 
 <h3 id="symbian-meego">Symbian and MeeGo: two ways of understanding a phone</h3>
@@ -174,15 +178,14 @@ The <strong>Nokia N9</strong> was the best example of the attempt to change cour
 <tr><td><strong>Interface</strong></td><td>Designed for keys and menus. Touch came later, with the 5th edition of S60.</td><td>Designed for gestures from scratch. The N9 has no buttons on the front and you navigate by swiping from the edges, with three views: applications, events and multitasking.</td></tr>
 <tr><td><strong>End</strong></td><td>Nokia withdrew its strategic backing in 2011.</td><td>Nokia abandoned it in February 2011 and the Linux Foundation cancelled it that September in favour of Tizen.</td></tr>
 </table>
-<p>The <strong>Nokia N9</strong> was announced in June 2011 and shipped in September. It was Nokia's first and only MeeGo phone, in the <em>Harmattan</em> variant, with a one-piece polycarbonate body and a curved glass front. I fell in love with it.
-And because MeeGo was open software, I could customise it and install community versions, something unthinkable on Symbian.</p>
+<p>The <strong>Nokia N9</strong> was announced in June 2011 and shipped in September. It was Nokia's first and only MeeGo phone, in the <em>Harmattan</em> variant, with a one-piece polycarbonate body and a curved glass front. I fell in love with it. Mine runs Nokia's official version, PR1.3, but because MeeGo was open software, the community could go much further, something unthinkable on Symbian.</p>
 <div class="fotos">
 <figure><a href="../../images/nokia-n9-inicio.jpg"><img src="../../images/nokia-n9-inicio.jpg" alt="Nokia N9 home screen with the applications in Spanish" /></a><figcaption>The home screen of my Nokia N9, in Spanish.</figcaption></figure>
-<figure><a href="../../images/nokia-n9-acerca.jpg"><img src="../../images/nokia-n9-acerca.jpg" alt="Nokia N9 About screen: MeeGo 1.2 Harmattan, version PR1.3" /></a><figcaption>The "About" screen: MeeGo 1.2 Harmattan, version PR1.3. I have hidden the IMEI and the MAC addresses.</figcaption></figure>
+<figure><a href="../../images/nokia-n9-acerca.jpg"><img src="../../images/nokia-n9-acerca.jpg" alt="Nokia N9 About screen: MeeGo 1.2 Harmattan, version PR1.3" /></a><figcaption>The "About" screen of my N9: MeeGo 1.2 Harmattan, official version PR1.3. I have hidden the IMEI and the MAC addresses.</figcaption></figure>
 <figure><a href="../../images/nokia-n9-arranque.jpg"><img src="../../images/nokia-n9-arranque.jpg" alt="Nokia N9 booting with a Linux logo on screen" /></a><figcaption>The N9 booting, with the Linux logo on screen.</figcaption></figure>
 </div>
 
-<p>MeeGo as an official project ended in 2011, but its legacy is still active: its code gave rise to <strong>Mer</strong> and, from there, to Sailfish OS, and there is still a community that maintains software for the N9.</p>
+<p>MeeGo as an official project ended in 2011, but its legacy is still active: its code gave rise to <strong>Mer</strong> and, from there, to Sailfish OS.</p>
 
 <h3 id="giro">The 2011 turn: from MeeGo to Windows Phone</h3>
 <p>In September 2010 Nokia's board appointed <strong>Stephen Elop</strong> as chief executive, a manager who until then had run Microsoft's business division.
@@ -218,6 +221,8 @@ but Sailfish OS keeps updating this phone: the latest version, <strong>5.2 (Finl
 <figure><a href="../../images/sailfish-xa2-arranque.jpg"><img src="../../images/sailfish-xa2-arranque.jpg" alt="Sony Xperia XA2 booting Sailfish OS" /></a><figcaption>My Xperia XA2 booting Sailfish OS.</figcaption></figure>
 <figure><a href="../../images/sailfish-xa2-actualizacion.jpg"><img src="../../images/sailfish-xa2-actualizacion.jpg" alt="Sony Xperia XA2 with the update to Sailfish OS 5.2 Finlayson ready to install" /></a><figcaption>The update to Sailfish OS 5.2 "Finlayson" (5.2.0.23), ready to install on my XA2.</figcaption></figure>
 </div>
+
+<p>I also briefly had an Xperia 10 to try it out, but I sold it. My everyday phone is the XA2.</p>
 
 <h3 id="ssh">Managing the phone over SSH</h3>
 <p>Sailfish OS is Linux with its own interface, and with developer mode turned on I can work on the phone from my computer's terminal. I use it to install packages, add repositories, copy files and fix things the interface won't let me do.</p>
@@ -340,7 +345,7 @@ quit</pre>
 <p><code>XX:XX:XX:XX:XX:XX</code> is the car's Bluetooth address, which shows up in the list that scrolls by after <code>scan on</code>. With <code>info</code> I check it is the right device before pairing.</p>
 
 <h3 id="nextcloud">Integration with Nextcloud</h3>
-<p>I've set up my Xperia to sync with my <a href="nextcloud.html">Nextcloud</a> server:</p>
+<p>I've set up my Xperia XA2 to sync with my <a href="nextcloud.html">Nextcloud</a> server:</p>
 <ul>
 <li>Contacts via CardDAV</li>
 <li>Calendar via CalDAV</li>
@@ -349,7 +354,7 @@ quit</pre>
 </ul>
 
 <h3 id="pinewatch">PineWatch pairing and Amazfish</h3>
-<p>I've paired my Xperia with my <strong>PineWatch</strong> running <a href="infintime-os.html">InfiniTime OS</a>. To control the watch from the phone I use <strong>Amazfish</strong>, a Sailfish OS application that works as a companion for watches like mine.
+<p>I've paired my Xperia XA2 with my <strong>PineWatch</strong> running <a href="infintime-os.html">InfiniTime OS</a>. To control the watch from the phone I use <strong>Amazfish</strong>, a Sailfish OS application that works as a companion for watches like mine.
 I install it from the Chum repository, with the commands I've already explained.</p>
 <pre class="cmd"># 1. Install the Chum repository (by downloading its RPM)
 devel-su pkcon install-local chum.rpm
