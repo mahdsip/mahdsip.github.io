@@ -91,7 +91,7 @@ figure.foto { margin: 1.5em auto; max-width: 420px; }
 <li><a href="#actualizaciones">Updating without breaking anything</a></li>
 <li><a href="#coche">The car over Bluetooth</a></li>
 <li><a href="#nextcloud">Integration with Nextcloud</a></li>
-<li><a href="#pinewatch">PineWatch and Amazfish</a></li>
+<li><a href="#pinetime">PineTime and Amazfish</a></li>
 <li><a href="#fuentes">Sources</a></li>
 </ul>
 </section>
@@ -353,8 +353,8 @@ quit</pre>
 <li>Notes and tasks</li>
 </ul>
 
-<h3 id="pinewatch">PineWatch pairing and Amazfish</h3>
-<p>I've paired my Xperia XA2 with my <strong>PineWatch</strong> running <a href="infintime-os.html">InfiniTime OS</a>. To control the watch from the phone I use <strong>Amazfish</strong>, a Sailfish OS application that works as a companion for watches like mine.
+<h3 id="pinetime">PineTime pairing and Amazfish</h3>
+<p>I've paired my Xperia XA2 with my <strong>PineTime</strong> running <a href="infintime-os.html">InfiniTime OS</a>. To control the watch from the phone I use <strong>Amazfish</strong>, a Sailfish OS application that works as a companion for watches like mine.
 I install it from the Chum repository, with the commands I've already explained.</p>
 <pre class="cmd"># 1. Install the Chum repository (by downloading its RPM)
 devel-su pkcon install-local chum.rpm
@@ -365,7 +365,7 @@ devel-su pkcon refresh
 # 3. Install Amazfish
 devel-su pkcon install harbour-amazfish</pre>
 <p>Since the updater disables unofficial repositories, after every Sailfish OS update I have to enable the Chum one again by hand (<code>ssu er</code>) before I can update Amazfish. It is one extra step, but in return the system updates without problems.</p>
-<p>There is a page for <a href="https://sailfishos-chum.github.io/apps/harbour-amazfish/">Amazfish on Chum</a>, with its changelog and the downloads for each architecture.</p>
+<p>There is a page for <a href="https://sailfishos-chum.github.io/apps/harbour-amazfish/">Amazfish on Chum</a>, with its changelog and the downloads for each architecture. The procedure to update the watch, with the firmware and the resources, is on the <a href="infintime-os.html#actualizar">InfiniTime page</a>.</p>
 
 <h3 id="fuentes">Sources</h3>
 <ul class="default">

@@ -6,10 +6,10 @@
 -->
 <html>
 	<head>
-		<title>InfiniTime OS - Blog de Miguel Angel Huerta</title>
+		<title>InfiniTime: el sistema libre de mi reloj - Blog de Miguel Angel Huerta</title>
 		<meta http-equiv="content-type" content="text/html; charset=utf-8" />
-		<meta name="description" content="" />
-		<meta name="keywords" content="" />
+		<meta name="description" content="InfiniTime, el firmware libre del PineTime: cómo lo actualizo desde Sailfish OS con Amazfish, por qué el sistema y los recursos van por separado, las esferas y sus carencias." />
+		<meta name="keywords" content="InfiniTime, PineTime, Pine64, Amazfish, Sailfish OS, Chum, Gadgetbridge, smartwatch, esferas, código abierto" />
 		<link href='http://fonts.googleapis.com/css?family=Oxygen:400,300,700' rel='stylesheet' type='text/css'>
 		<!--[if lte IE 8]><script src="../js/html5shiv.js"></script><![endif]-->
         <script src="http://ajax.googleapis.com/ajax/libs/jquery/1.11.0/jquery.min.js"></script>
@@ -22,7 +22,20 @@
 		</noscript>
 		<!--[if lte IE 8]><link rel="stylesheet" href="../css/ie/v8.css" /><![endif]-->
 		<!--[if lte IE 9]><link rel="stylesheet" href="../css/ie/v9.css" /><![endif]-->
-	</head>
+	<style>
+.data-table { width: 100%; border-collapse: collapse; margin-bottom: 2em; font-size: 0.9em; }
+.data-table th { background: #131313; color: #fff; padding: 0.6em 1em; text-align: left; }
+.data-table td { padding: 0.6em 1em; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+.data-table tr:nth-child(even) td { background: #f7f7f7; }
+pre.cmd { background: #f4f4f4; border-left: 4px solid #131313; padding: 1em 1.2em; margin: 1.5em 0; overflow-x: auto; font-family: monospace; font-size: 0.85em; line-height: 1.5em; white-space: pre; }
+code { font-family: monospace; background: #f4f4f4; padding: 0 0.3em; }
+figure.foto { margin: 1.5em auto; max-width: 420px; }
+figure.foto img { display: block; width: 100%; height: auto; border-radius: 6px; }
+figure.foto figcaption { font-size: 0.8em; color: #888; font-style: italic; text-align: center; margin-top: 0.4em; line-height: 1.4em; }
+ol.default { list-style: decimal; padding-left: 1.6em; }
+ol.default li { padding: 0.4em 0; }
+</style>
+</head>
 	<body>
 
 	<!-- Header -->
@@ -56,48 +69,180 @@
 				<div class="row">
 
 					<!-- Sidebar -->
-						<div id="sidebar" class="4u">
-							<section>
-								<header>
-									<h2>Enlaces</h2>
-									<span class="byline">Recursos sobre InfiniTime y PineTime</span>
-								</header>
-								<ul class="default">
-									<li><a href="index.html">Volver a Proyectos de Software</a></li>
-									<li><a href="sailfish-os.html">Sailfish OS</a></li>
-									<li><a href="https://github.com/InfiniTimeOrg/InfiniTime">InfiniTime GitHub</a></li>
-									<li><a href="https://www.pine64.org/pinetime/">PineTime</a></li>
-								</ul>
-							</section>
-						</div>
-					<!-- Sidebar -->
+<div id="sidebar" class="4u">
+<section>
+<header>
+<h2>En esta página</h2>
+<span class="byline">InfiniTime y mi PineTime</span>
+</header>
+<ul class="default">
+<li><a href="#que-es">Qué es InfiniTime</a></li>
+<li><a href="#pinetime">El PineTime</a></li>
+<li><a href="#amazfish">Amazfish en Sailfish OS</a></li>
+<li><a href="#actualizar">Actualizar el reloj</a></li>
+<li><a href="#recursos">Sistema y recursos, por separado</a></li>
+<li><a href="#esferas">Las esferas</a></li>
+<li><a href="#valoracion">Valoración</a></li>
+<li><a href="#fuentes">Fuentes</a></li>
+</ul>
+</section>
+<section>
+<header>
+<h2>Enlaces</h2>
+<span class="byline">Recursos sobre InfiniTime y PineTime</span>
+</header>
+<ul class="default">
+<li><a href="index.html">Volver a Proyectos de Software</a></li>
+<li><a href="sailfish-os.html">Sailfish OS</a></li>
+<li><a href="sailfish-os.html#repositorios">Repositorios de Sailfish OS (Chum)</a></li>
+<li><a href="https://github.com/InfiniTimeOrg/InfiniTime">InfiniTime en GitHub</a></li>
+<li><a href="https://github.com/InfiniTimeOrg/InfiniTime/releases">Versiones de InfiniTime</a></li>
+<li><a href="https://infinitime.io/">infinitime.io</a></li>
+<li><a href="https://www.pine64.org/pinetime/">PineTime, de Pine64</a></li>
+<li><a href="https://github.com/piggz/harbour-amazfish">Amazfish</a></li>
+<li><a href="https://sailfishos-chum.github.io/apps/harbour-amazfish/">Amazfish en Chum</a></li>
+<li><a href="https://gadgetbridge.org/">Gadgetbridge (Android)</a></li>
+</ul>
+</section>
+</div>
+<!-- Sidebar -->
 
-					<!-- Content -->
-						<div id="content" class="8u skel-cell-important">
-							<section>
-								<header>
-									<h2>InfiniTime OS en PineWatch</h2>
-									<span class="byline">Sistema operativo libre para smartwatch</span>
-								</header>
+<!-- Content -->
+<div id="content" class="8u skel-cell-important">
+<section>
+<header>
+<h2>InfiniTime: el sistema libre de mi reloj</h2>
+<span class="byline">Un smartwatch con firmware de código abierto, que actualizo desde Sailfish OS con Amazfish</span>
+</header>
 
-								<h3>Qué es InfiniTime</h3>
-								<p>InfiniTime es un sistema operativo de código abierto para el smartwatch PineTime de Pine64.</p>
+<h3 id="que-es">Qué es InfiniTime</h3>
+<p><strong>InfiniTime</strong> es un firmware de código abierto para el <strong>PineTime</strong>, el smartwatch de Pine64. Es un proyecto comunitario con licencia GPL-3.0, escrito en C++ moderno sobre FreeRTOS, y es el firmware que trae el reloj de fábrica.
+Incluye esferas, aplicaciones, contador de pasos, pulsómetro y actualizaciones por Bluetooth, y cualquiera puede leer su código, compilarlo y cambiarlo.</p>
+<p>Lo uso en mi PineTime, conectado a mi Xperia XA2 con <a href="sailfish-os.html">Sailfish OS</a> mediante la aplicación Amazfish. En esta página cuento cómo lo actualizo, cómo funcionan las esferas y qué le falta todavía.</p>
+<figure class="foto"><a href="../images/infinitime-pinetime.jpg"><img src="../images/infinitime-pinetime.jpg" alt="PineTime con la esfera Terminal, junto a un Xperia XA2 con Amazfish conectado al reloj" /></a><figcaption>Mi PineTime con InfiniTime y la esfera Terminal, junto al Xperia XA2 con Amazfish conectado al reloj.</figcaption></figure>
 
-								<h3>PineTime: Hardware libre</h3>
-								<p>El PineTime es un smartwatch de bajo coste con batería de hasta 7 días y Bluetooth 5.0.</p>
+<h3 id="pinetime">El PineTime</h3>
+<p>El PineTime es un reloj de bajo coste pensado para poder ejecutar sistemas abiertos. Estas son sus características principales, según la documentación de Pine64:</p>
+<table class="data-table">
+<tr><th>Componente</th><th>Características</th></tr>
+<tr><td><strong>Procesador</strong></td><td>Nordic nRF52832, un Arm Cortex-M4F a 64 MHz.</td></tr>
+<tr><td><strong>Memoria</strong></td><td>64 KB de RAM y 512 KB de flash interna, que es donde vive el firmware.</td></tr>
+<tr><td><strong>Memoria externa</strong></td><td>4 MB de flash SPI.</td></tr>
+<tr><td><strong>Pantalla</strong></td><td>IPS de 1,3 pulgadas, táctil capacitiva, de 240 × 240 píxeles.</td></tr>
+<tr><td><strong>Conexión</strong></td><td>Bluetooth 5.0, con Bluetooth de bajo consumo (BLE).</td></tr>
+<tr><td><strong>Sensores</strong></td><td>Pulsómetro óptico (HRS3300) y acelerómetro para los pasos.</td></tr>
+<tr><td><strong>Autonomía</strong></td><td>Pine64 habla de una semana de batería.</td></tr>
+</table>
+<p>Fíjate en los 512 KB de memoria interna, frente a los 4 MB externos. Esa diferencia explica por qué el sistema y sus recursos se actualizan por separado, como cuento más abajo.</p>
 
-								<h3>Mi experiencia</h3>
-								<p>Uso InfiniTime en mi PineTime conectado a mi Xperia 10 con <a href="sailfish-os.html">Sailfish OS</a> mediante Amazfish.</p>
+<h3 id="amazfish">Amazfish, el compañero en Sailfish OS</h3>
+<p>El reloj necesita una aplicación en el móvil para sincronizar la hora, recibir notificaciones, controlar la música y actualizarse. En Android la aplicación habitual es <strong>Gadgetbridge</strong>.
+En Sailfish OS nativo uso <strong>Amazfish</strong>, una aplicación de la comunidad que cumple ese mismo papel. Es la aplicación compañera de los relojes Huami (Amazfit Bip, Cor, MiBand 2 y 3, GTS) y del PineTime con InfiniTime. Son proyectos distintos, pero hacen el mismo trabajo en cada sistema.</p>
+<p>Como es una aplicación comunitaria, no viene con Sailfish OS: hay que añadir antes al móvil el repositorio de <strong>Chum</strong>, como explico en la <a href="sailfish-os.html#repositorios">página de Sailfish OS</a>. Una vez añadido, estos son los pasos, con el móvil conectado por SSH o en el terminal del propio móvil:</p>
+<pre class="cmd"># 1. Instalar el repositorio de Chum (se descarga su RPM y se instala)
+curl &lt;URL-DEL-RPM-DE-CHUM&gt; --output chum.rpm
+devel-su pkcon install-local chum.rpm
 
-								<h3>Integración con Sailfish OS</h3>
-								<ul>
-									<li>Notificaciones de llamadas y SMS</li>
-									<li>Control de música</li>
-									<li>Estadísticas de actividad</li>
-								</ul>
-							</section>
-						</div>
-					<!-- /Content -->
+# 2. Actualizar las listas de paquetes
+devel-su pkcon refresh
+
+# 3. Instalar Amazfish
+devel-su pkcon install harbour-amazfish</pre>
+<p>Después abro Amazfish, emparejo el reloj y queda conectado. Lo uso para las notificaciones de llamadas y mensajes, el control de la música y las estadísticas de actividad.
+Recuerda que el actualizador de Sailfish OS desactiva los repositorios no oficiales: después de cada actualización del sistema hay que <a href="sailfish-os.html#actualizaciones">reactivar Chum a mano</a> para poder actualizar Amazfish.</p>
+
+<h3 id="actualizar">Actualizar el reloj desde Amazfish</h3>
+<p>Antes de empezar conviene conocer tres piezas: <strong>InfiniTime</strong> es el sistema operativo; el <strong>bootloader</strong> es el programa que aplica las actualizaciones de forma segura y se ejecuta antes de arrancar; y el <strong>firmware de recuperación</strong> es un programa de emergencia que solo ofrece Bluetooth y actualización.
+Las actualizaciones viajan por Bluetooth, lo que se llama OTA (<em>over the air</em>), en un formato de Nordic Semiconductor llamado DFU.</p>
+<ol class="default">
+<li><strong>Mirar la versión que tiene el reloj.</strong> En la esfera, desliza a la derecha para abrir los ajustes rápidos, pulsa la rueda dentada y, deslizando hacia arriba, entra en <em>About</em>.</li>
+<li><strong>Descargar los dos ficheros de la versión que quieras</strong> desde las <a href="https://github.com/InfiniTimeOrg/InfiniTime/releases">versiones de InfiniTime</a>. Para la 1.16.1, la última, son <code>pinetime-mcuboot-app-dfu-1.16.1.zip</code>, que es el firmware, e <code>infinitime-resources-1.16.1.zip</code>, que son los recursos. Desde el terminal de Sailfish OS se pueden bajar con <code>curl</code>:</li>
+</ol>
+<pre class="cmd">curl -L https://github.com/InfiniTimeOrg/InfiniTime/releases/download/&lt;VERSIÓN&gt;/pinetime-mcuboot-app-dfu-&lt;VERSIÓN&gt;.zip --output pinetime-mcuboot-app-dfu-&lt;VERSIÓN&gt;.zip
+curl -L https://github.com/InfiniTimeOrg/InfiniTime/releases/download/&lt;VERSIÓN&gt;/infinitime-resources-&lt;VERSIÓN&gt;.zip --output infinitime-resources-&lt;VERSIÓN&gt;.zip</pre>
+<ol class="default" start="3">
+<li><strong>Enviar el firmware con Amazfish.</strong> Uso la función <em>Download file</em> de Amazfish, que se llama así aunque lo que hace es enviar el fichero al reloj. Elijo el fichero del firmware y pulso <em>Send file</em>. Amazfish detecta solo si el zip es un firmware o unos recursos y aplica el procedimiento que toca. Al terminar, el reloj se reinicia con la versión nueva.</li>
+<li><strong>Validar el firmware.</strong> Es un paso obligatorio. En el reloj, desliza a la derecha, entra en los ajustes, desliza hacia arriba hasta <em>Firmware</em> y pulsa <em>Validate</em>. Si no lo validas y el reloj se reinicia, vuelve al firmware anterior. Es una protección para no dejar el reloj inservible con un firmware defectuoso.</li>
+<li><strong>Enviar los recursos</strong> con el mismo procedimiento, eligiendo ahora el zip de recursos. Aquí no hace falta validar ni reiniciar. Durante el envío, la pantalla del reloj se enciende y se queda encendida, sin barra de progreso en el reloj.</li>
+</ol>
+<p>El orden es primero el firmware y después los recursos, como describen las notas de la versión 1.11. Mantén el reloj cerca del móvil y con batería suficiente. Amazfish advierte además, en su documentación del envío de firmware, de que su autor no se hace responsable si el reloj queda inservible.</p>
+<p>Si algo sale mal, el bootloader permite recuperarse. Mantén pulsado el botón del reloj durante el arranque. Si lo mantienes hasta que la piña del bootloader se dibuja en <strong>azul</strong>, vuelve al firmware anterior, aunque ya hubieras validado el actual. Si lo mantienes hasta que se dibuja en <strong>rojo</strong>, carga el firmware de recuperación, que solo ofrece Bluetooth y actualizaciones y sirve para volver a cargar el firmware desde el móvil.</p>
+
+<h3 id="recursos">El sistema y los recursos, por separado</h3>
+<p>Hasta la versión 1.10, todo viajaba dentro del firmware. Desde la <strong>InfiniTime 1.11 «Red Nectarine»</strong>, publicada en octubre de 2022, hay dos paquetes que se instalan por separado:</p>
+<table class="data-table">
+<tr><th></th><th>Firmware</th><th>Recursos</th></tr>
+<tr><td><strong>Fichero</strong></td><td><code>pinetime-mcuboot-app-dfu-x.y.z.zip</code></td><td><code>infinitime-resources-x.y.z.zip</code></td></tr>
+<tr><td><strong>Qué contiene</strong></td><td>El sistema: el código de InfiniTime.</td><td>Las imágenes y las tipografías de las aplicaciones y las esferas.</td></tr>
+<tr><td><strong>Dónde se guarda</strong></td><td>En la flash interna, de 512 KB.</td><td>En la flash externa, de 4 MB.</td></tr>
+<tr><td><strong>Al instalarlo</strong></td><td>El reloj se reinicia y hay que validarlo.</td><td>No hace falta reiniciar ni validar.</td></tr>
+<tr><td><strong>Tamaño en la 1.16.1</strong></td><td>378 KB.</td><td>52 KB.</td></tr>
+</table>
+<p><strong>Por qué se separaron.</strong> Hasta entonces, todas las imágenes y tipografías tenían que compilarse dentro del firmware, y eso consumía buena parte de los 512 KB de la memoria de programa. El reloj tiene además 4 MB de flash externa que casi no se aprovechaban.
+Al mover a la memoria externa esas imágenes y tipografías, el firmware gana espacio para código, y se pueden añadir aplicaciones y esferas nuevas. De hecho, Infineat y la del G7710 llevaban tiempo esperando por su consumo de memoria, y fueron las dos primeras en aprovechar la novedad.</p>
+<p><strong>Cómo funciona.</strong> Los recursos se transfieren como ficheros por Bluetooth, sobre una interfaz que expone el sistema de ficheros del reloj. El zip lleva un <code>resources.json</code> que dice qué ficheros hay que escribir y cuáles han quedado obsoletos y se pueden borrar. La consecuencia práctica: si actualizas solo el firmware, las esferas que dependen de los recursos salen en gris en los ajustes hasta que instales el paquete de recursos.</p>
+
+<h3 id="esferas">Las esferas del reloj</h3>
+<p>InfiniTime trae nueve esferas en su rama principal: <strong>Digital</strong>, <strong>Analog</strong>, <strong>PineTimeStyle</strong>, <strong>Terminal</strong>, <strong>Infineat</strong>, <strong>Casio G7710</strong>, <strong>Numerals</strong>, <strong>Pride Flag</strong> y <strong>Legend</strong>. La esfera activa se elige en los ajustes del reloj.
+Algunas tienen opciones que se abren con una pulsación larga sobre la pantalla: PineTimeStyle permite cambiar colores, estilo de los pasos y el tiempo, Infineat los colores, y Pride Flag la bandera.</p>
+<h4>La que tengo elegida: Terminal</h4>
+<p>Uso la esfera <strong>Terminal</strong>, que imita la consola de un ordenador Linux. En lugar de agujas o números grandes, muestra el estado del reloj como líneas de texto: <code>[TIME]</code> la hora, <code>[DATE]</code> la fecha, <code>[BATT]</code> la batería y si está cargando, <code>[STEP]</code> los pasos, <code>[L_HR]</code> el último pulso, <code>[WTHR]</code> el tiempo y <code>[STAT]</code> el estado de la conexión. En la foto, <code>Connected</code> indica que está enlazado con Amazfish. El pulso y el tiempo salen con puntos suspensivos porque en ese momento no había datos.</p>
+<figure class="foto" style="max-width: 340px;"><a href="../images/infinitime-terminal.jpg"><img src="../images/infinitime-terminal.jpg" alt="Esfera Terminal de InfiniTime mostrando hora, fecha, batería, pasos y estado de la conexión" /></a><figcaption>La esfera Terminal de cerca: hora, fecha, batería (cargando), pasos y conexión.</figcaption></figure>
+<h4>Otras esferas interesantes</h4>
+<ul class="default">
+<li><strong>Casio G7710:</strong> inspirada en un conocido reloj de pantalla LCD. Es la que simula un Casio.</li>
+<li><strong>Infineat:</strong> colorida, con la hora, la fecha, el estado Bluetooth, los pasos y la batería representada con un logotipo animado de Pine64.</li>
+<li><strong>PineTimeStyle:</strong> muy personalizable con la pulsación larga.</li>
+<li><strong>Legend:</strong> un punto ámbar en la esquina avisa de las notificaciones, y una línea roja o azul indica que están silenciadas.</li>
+</ul>
+<p>Infineat y la del G7710 usan imágenes y tipografías externas, así que no se pueden elegir hasta que se instala el paquete de recursos.</p>
+<h4>Cómo se añaden esferas nuevas</h4>
+<p>Aquí InfiniTime se diferencia de un reloj al que se instalan esferas desde el móvil. Según la documentación del proyecto, las esferas son parte del firmware y <strong>se eligen al compilarlo</strong>:</p>
+<ul class="default">
+<li>Las del firmware oficial ya vienen incluidas. Solo las que usan recursos externos necesitan, además, el paquete de recursos.</li>
+<li>Para tener otra combinación, o una esfera propia, hay que compilar el firmware. La lista de esferas se indica con la variable <code>ENABLE_WATCHFACES</code> de CMake, por ejemplo <code>-DENABLE_WATCHFACES="WatchFace::Analog,WatchFace::PineTimeStyle,WatchFace::Infineat"</code>.</li>
+<li>Una esfera nueva se escribe como una clase dentro de <code>src/displayapp/screens/</code>, se describe con un <code>WatchFaceTraits</code> y se añade a esa lista. Si usa imágenes o tipografías propias, van en el paquete de recursos.</li>
+<li>El resultado es un zip DFU como el oficial, que se envía al reloj con Amazfish exactamente igual que una actualización.</li>
+</ul>
+<p>También hay bifurcaciones del proyecto con esferas extra, como <a href="https://github.com/uncannyowly/InfiniTime-uOF">InfiniTime-uOF</a>, basada en la 1.16.1, con cuatro esferas más. Son software de terceros: conviene mirar qué se instala antes de enviarlo al reloj.</p>
+
+<h3 id="valoracion">Valoración: lo que todavía le falta</h3>
+<p>Me gusta que sea libre, que se actualice por el aire con una protección para volver atrás y que el proyecto siga vivo: la última versión es de julio de 2026 y el repositorio sigue recibiendo cambios, el último a finales de diciembre. Pero como reloj de uso diario todavía tiene carencias claras.</p>
+<h4>La fiabilidad del pulso</h4>
+<p>El pulsómetro es un sensor óptico barato, el HRS3300, y la medida se ve afectada por cualquier movimiento. En el seguimiento del proyecto hubo discusiones sobre la precisión desde 2021: colaboradores señalaban que el sensor era todavía poco fiable y que los pequeños movimientos metían ruido que el código no detectaba.
+El algoritmo se rehízo y se integró en abril de 2023. Según su autor, con el pulso estable suele quedar dentro de ±1 pulsación por minuto respecto a un dispositivo de referencia, y las incidencias se cerraron. Aun así, sigue siendo un sensor de bajo coste, y la fiabilidad del pulso es una de las carencias más claras: conviene tomarlo como una referencia orientativa, no como un dato en el que apoyarse para la salud.</p>
+<h4>La desconexión con el móvil</h4>
+<p>La conexión Bluetooth con el móvil se pierde y, a veces, no se recupera sola. Me pasa tanto con Amazfish en Sailfish OS como con Gadgetbridge en Android.
+Según uno de los desarrolladores, tras perder la conexión el reloj se anuncia por Bluetooth durante tres minutos y cada vez que se enciende la pantalla, y es la aplicación del móvil la que tiene que reconectar. En el seguimiento del proyecto hay casos de usuarios que solo recuperaban la conexión reiniciando el reloj. Esos informes son de 2021 y 2022, están cerrados y algunos usuarios dicen que desde la versión 1.6 la conexión es fiable, pero a mí me sigue ocurriendo.
+Amazfish lo reconoce en su documentación: dice que el Bluetooth de bajo consumo es problemático en algunos dispositivos, y aconseja activar la reconexión automática del reloj en los ajustes Bluetooth del móvil. Que ocurra con dos aplicaciones y dos sistemas distintos hace pensar que el problema no es solo de una de ellas.</p>
+<h4>Otras carencias</h4>
+<ul class="default">
+<li><strong>Actualizar depende de la aplicación compañera</strong> y a veces falla. Hay una incidencia todavía abierta de una actualización que no termina con Gadgetbridge, cuya solución provisional es borrar el reloj y volver a añadirlo, y hubo una versión, la 1.12, en la que la hora quedaba en 1970 con Amazfish, corregida después.</li>
+<li><strong>Las esferas y las aplicaciones no se instalan sueltas:</strong> para tener una distinta de las incluidas hay que compilar el firmware.</li>
+<li><strong>Las funciones son más limitadas</strong> que las de un reloj comercial: no hay tienda de aplicaciones y la integración con el móvil depende de lo que cada aplicación compañera implemente.</li>
+</ul>
+<p><strong>En resumen:</strong> es un reloj estupendo como proyecto libre y como reloj de notificaciones y de pasos. Todavía no daría por hecha la conexión con el móvil ni usaría el pulso como dato fiable de salud.</p>
+
+<h3 id="fuentes">Fuentes</h3>
+<ul class="default">
+<li><a href="https://infinitime.io/">infinitime.io: qué es InfiniTime</a></li>
+<li><a href="https://github.com/InfiniTimeOrg/InfiniTime/blob/main/doc/gettingStarted/updating-software.md">InfiniTime: actualizar el firmware y los recursos</a></li>
+<li><a href="https://github.com/InfiniTimeOrg/InfiniTime/blob/main/doc/gettingStarted/about-software.md">InfiniTime: firmware, bootloader, OTA y DFU</a></li>
+<li><a href="https://github.com/InfiniTimeOrg/InfiniTime/blob/1.13.0/doc/ExternalResources.md">InfiniTime: recursos externos</a></li>
+<li><a href="https://github.com/InfiniTimeOrg/InfiniTime/releases/tag/1.11.0">InfiniTime 1.11 «Red Nectarine»: notas de la versión</a></li>
+<li><a href="https://github.com/InfiniTimeOrg/InfiniTime/blob/main/doc/gettingStarted/Watchfaces.md">InfiniTime: las esferas</a></li>
+<li><a href="https://github.com/InfiniTimeOrg/InfiniTime/blob/main/doc/code/Apps.md">InfiniTime: cómo se crean aplicaciones y esferas</a></li>
+<li><a href="https://pine64.org/documentation/PineTime/Further_information/Specifications/">Pine64: especificaciones del PineTime</a></li>
+<li><a href="https://amazfish.github.io/">Amazfish: documentación</a> y su <a href="https://amazfish.github.io/automatic-reconnecting">página sobre la reconexión automática</a></li>
+<li><a href="https://github.com/InfiniTimeOrg/InfiniTime/issues/397">Problema 397: el pulsómetro, poco fiable</a> y <a href="https://github.com/InfiniTimeOrg/InfiniTime/issues/532">problema 532: precisión de la medida</a></li>
+<li><a href="https://github.com/InfiniTimeOrg/InfiniTime/pull/1486">Propuesta 1486: nuevo algoritmo del pulso</a></li>
+<li><a href="https://github.com/InfiniTimeOrg/InfiniTime/issues/302">Problema 302: reconexión</a>, <a href="https://github.com/InfiniTimeOrg/InfiniTime/issues/527">problema 527</a> y <a href="https://github.com/InfiniTimeOrg/InfiniTime/issues/707">problema 707: desconexiones</a></li>
+<li><a href="https://forum.pine64.org/printthread.php?tid=15627">Foro de Pine64: reconectar un PineTime</a></li>
+<li><a href="https://github.com/InfiniTimeOrg/InfiniTime/issues/2084">Problema 2084: actualización fallida con Gadgetbridge</a> y <a href="https://github.com/InfiniTimeOrg/InfiniTime/issues/1724">problema 1724: hora incorrecta con Amazfish</a></li>
+</ul>
+</section>
+</div>
+<!-- /Content -->
 
 				</div>
 			</div>
