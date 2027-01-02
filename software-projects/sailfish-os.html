@@ -29,6 +29,12 @@ Monochromed by TEMPLATED
 .data-table tr:nth-child(even) td { background: #f7f7f7; }
 pre.cmd { background: #f4f4f4; border-left: 4px solid #131313; padding: 1em 1.2em; margin: 1.5em 0; overflow-x: auto; font-family: monospace; font-size: 0.85em; line-height: 1.5em; white-space: pre; }
 code { font-family: monospace; background: #f4f4f4; padding: 0 0.3em; }
+.fotos { display: flex; flex-wrap: wrap; gap: 1em; justify-content: center; margin: 1.5em 0; }
+.fotos figure { margin: 0; flex: 0 1 180px; }
+.fotos.dos figure { flex: 0 1 220px; }
+.fotos img, figure.foto img { display: block; width: 100%; height: auto; border-radius: 6px; }
+figure.foto { margin: 1.5em auto; max-width: 420px; }
+.fotos figcaption, figure.foto figcaption { font-size: 0.8em; color: #888; font-style: italic; text-align: center; margin-top: 0.4em; line-height: 1.4em; }
 </style>
 </head>
 <body>
@@ -152,6 +158,8 @@ Mi opinión es que su propuesta de valor diferencial era la pantalla táctil y e
 <tr><td><strong>Nokia N9</strong></td><td>2011</td><td>MeeGo (Harmattan)</td><td>El teléfono del que me enamoré.</td></tr>
 </table>
 <p>El N810 fue mi primer contacto con <strong>Maemo</strong>, el sistema Linux que Nokia usaba en sus tabletas desde el N770, en 2005. Era Linux de verdad, con terminal y paquetes, en un aparato que cabía en la mano.</p>
+<figure class="foto"><a href="../images/nokia-n810.jpg"><img src="../images/nokia-n810.jpg" alt="Nokia N810 con el teclado deslizante abierto y su funda" /></a><figcaption>Mi Nokia N810 con el teclado deslizante abierto y su funda de Nokia.</figcaption></figure>
+
 
 <h3 id="symbian-meego">Symbian y MeeGo: dos formas de entender un móvil</h3>
 <p>Symbian se diseñó a finales de los años 90 para teléfonos con teclas físicas, y Nokia compró la empresa entera, Symbian Ltd., en diciembre de 2008.
@@ -168,6 +176,12 @@ El <strong>Nokia N9</strong> fue el mejor ejemplo del intento de cambiar de rumb
 </table>
 <p>El <strong>Nokia N9</strong> se anunció en junio de 2011 y salió en septiembre. Fue el primer y único móvil de Nokia con MeeGo, en su variante <em>Harmattan</em>, con una carcasa de policarbonato de una sola pieza y un cristal curvo. Me enamoré de él.
 Y como MeeGo era software abierto, podía personalizarlo e instalar versiones de la comunidad, algo impensable en Symbian.</p>
+<div class="fotos">
+<figure><a href="../images/nokia-n9-inicio.jpg"><img src="../images/nokia-n9-inicio.jpg" alt="Pantalla de inicio del Nokia N9 con las aplicaciones en español" /></a><figcaption>La pantalla de inicio de mi Nokia N9, en español.</figcaption></figure>
+<figure><a href="../images/nokia-n9-acerca.jpg"><img src="../images/nokia-n9-acerca.jpg" alt="Pantalla Acerca de del Nokia N9: MeeGo 1.2 Harmattan, versión PR1.3" /></a><figcaption>Pantalla «Acerca de»: MeeGo 1.2 Harmattan, versión PR1.3. He ocultado el IMEI y las direcciones MAC.</figcaption></figure>
+<figure><a href="../images/nokia-n9-arranque.jpg"><img src="../images/nokia-n9-arranque.jpg" alt="Nokia N9 arrancando con un logotipo de Linux en pantalla" /></a><figcaption>El N9 arrancando, con el logotipo de Linux en pantalla.</figcaption></figure>
+</div>
+
 <p>MeeGo como proyecto oficial terminó en 2011, pero su herencia sigue activa: su código dio origen a <strong>Mer</strong> y, a partir de él, a Sailfish OS, y todavía hay una comunidad que mantiene software para el N9.</p>
 
 <h3 id="giro">El giro de 2011: de MeeGo a Windows Phone</h3>
@@ -199,6 +213,11 @@ De ahí nació <strong>Sailfish OS</strong>, cuyo primer móvil, el Jolla, sali�
 <p>Uso Sailfish OS en un <strong>Sony Xperia XA2</strong>, un teléfono de 2018 que es oficialmente compatible con Sailfish X desde la versión 3.0, publicada en noviembre de 2018. Sony dejó de actualizar el Android original hace años,
 pero Sailfish OS sigue actualizando este teléfono: la última versión, la <strong>5.2 (Finlayson)</strong>, se publicó en 2026 y también está disponible para el XA2. Además, AppSupport permite ejecutar aplicaciones Android en él.</p>
 <p>Un teléfono de 2018 con un sistema de 2026, y heredero directo del N9 que me enamoró hace más de diez años.</p>
+
+<div class="fotos dos">
+<figure><a href="../images/sailfish-xa2-arranque.jpg"><img src="../images/sailfish-xa2-arranque.jpg" alt="Sony Xperia XA2 arrancando Sailfish OS" /></a><figcaption>Mi Xperia XA2 arrancando Sailfish OS.</figcaption></figure>
+<figure><a href="../images/sailfish-xa2-actualizacion.jpg"><img src="../images/sailfish-xa2-actualizacion.jpg" alt="Sony Xperia XA2 con la actualización a Sailfish OS 5.2 Finlayson lista para instalar" /></a><figcaption>La actualización a Sailfish OS 5.2 «Finlayson» (5.2.0.23), lista para instalar en mi XA2.</figcaption></figure>
+</div>
 
 <h3 id="ssh">Administrar el móvil por SSH</h3>
 <p>Sailfish OS es un Linux con su propia interfaz, y con el modo desarrollador activado puedo trabajar con el móvil desde el terminal del ordenador. Lo uso para instalar paquetes, añadir repositorios, copiar ficheros y arreglar cosas que la interfaz no me deja hacer.</p>
